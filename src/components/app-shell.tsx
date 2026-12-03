@@ -100,7 +100,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
               <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-sme-yellow" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="font-display truncate text-2xl font-bold tracking-tight">EDUCONECTA</p>
+              <p className="font-display truncate text-2xl font-bold tracking-tight">GPPE DIGITAL</p>
               <p className="truncate text-xs font-medium text-blue-100">Secretaria Mun. de Educação — Águas Lindas</p>
             </div>
           </Link>
@@ -154,7 +154,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
         >
           {/* mobile close */}
           <div className="flex items-center justify-between border-b border-sme-line p-4 lg:hidden">
-            <p className="font-display font-bold text-sme-navy">Menu EduConecta</p>
+            <p className="font-display font-bold text-sme-navy">Menu GPPE Digital</p>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -167,7 +167,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
 
           {/* banner */}
           <div className="m-4 rounded-2xl bg-gradient-to-br from-sme-navy via-sme-navy-700 to-sme-blue p-4 text-white shadow-soft-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-sme-yellow">EduConecta · GPPE</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-sme-yellow">SME · GPPE</p>
             <p className="font-display mt-1 text-xl font-bold leading-6">Gestão Educacional</p>
             {fullName ? (
               <p className="mt-2 truncate text-sm font-medium text-blue-100">{fullName}</p>
@@ -250,9 +250,9 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
           <div className="border-b border-sme-line bg-white">
             <div className="mx-auto flex min-h-14 max-w-[1540px] flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm lg:px-7">
               <div className="min-w-0">
-                <p className="font-display truncate font-bold text-sme-navy">EDUCONECTA — Gestão Educacional</p>
+                <p className="font-display truncate font-bold text-sme-navy">GPPE DIGITAL — Gestão Financeira Escolar</p>
                 <p className="truncate text-xs font-medium text-sme-muted">
-                  Plataforma independente. Sem credenciamento ou intermediação de fornecedores.
+                  Sistema institucional da Gerência de Projetos e Programas Educacionais.
                 </p>
               </div>
               <Link
@@ -294,8 +294,8 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
                     <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-sme-yellow" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="font-display text-2xl font-bold">EDUCONECTA</p>
-                    <p className="text-xs font-medium text-blue-200">Gestão Educacional Inteligente</p>
+                    <p className="font-display text-2xl font-bold">GPPE DIGITAL</p>
+                    <p className="text-xs font-medium text-blue-200">Gestão financeira escolar</p>
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-6 text-blue-200">
@@ -308,7 +308,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
                 <h2 className="text-sm font-bold uppercase tracking-wide text-white">Contato e aviso</h2>
                 <ul className="mt-3 space-y-2 text-sm text-blue-200">
                   <li>Secretaria Municipal de Educacao de Aguas Lindas de Goias</li>
-                  <li>Portal EduConecta GPPE</li>
+                  <li>Gerência de Projetos e Programas Educacionais</li>
                   <li>
                     <Link href="/aviso-institucional" className="font-bold text-sme-yellow hover:underline">
                       Ler aviso institucional

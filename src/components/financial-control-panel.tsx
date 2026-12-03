@@ -12,6 +12,7 @@ import { StatCard } from "@/components/stat-card";
 import { StatusBadge } from "@/components/status-badge";
 import type { FinancialControl } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { FinancialMovementForm } from "@/components/financial-movement-form";
 
 function sum(values: number[]) {
   return values.reduce((total, value) => total + value, 0);
@@ -25,7 +26,7 @@ export function FinancialControlPanel({ control }: { control: FinancialControl }
   const received = sum(control.allocations.map((item) => item.receivedAmount));
   const planned = sum(control.allocations.map((item) => item.plannedAmount));
   const balance = sum(control.allocations.map((item) => item.currentBalance));
-  const executed = sum(control.movements.map((item) => item.amount));
+  const executed = sum(control.movements.filter((item) => ["despesa", "pagamento", "compra"].includes(item.type)).map((item) => item.amount));
   const pendingReports = control.reports.filter((item) => ["pendente", "vencido"].includes(item.status)).length;
   const openAlerts = control.alerts.filter((item) => item.status !== "resolvido").length;
 
@@ -78,14 +79,15 @@ export function FinancialControlPanel({ control }: { control: FinancialControl }
 
       <FinancialSection
         id="movimentacoes"
-        title="Movimentacoes e pagamentos"
-        description="Compras, pagamentos, devolucoes e ajustes vinculados ao planejamento financeiro."
+        title="Lançamentos financeiros"
+        description="Créditos, rendimentos e despesas registrados individualmente, com saldo calculado automaticamente."
       >
+        <FinancialMovementForm allocations={control.allocations} />
         <DataTable
           rows={control.movements}
           columns={[
             { key: "school", header: "Unidade", render: (row) => row.school },
-            { key: "type", header: "Tipo", render: (row) => row.type },
+            { key: "type", header: "Tipo", render: (row) => movementTypeLabel(row.type) },
             { key: "supplier", header: "Fornecedor", render: (row) => row.supplier ?? "Nao informado" },
             { key: "document", header: "Documento", render: (row) => row.documentNumber ?? "Sem numero" },
             { key: "paidAt", header: "Pagamento", render: (row) => safeDate(row.paidAt) },
@@ -154,6 +156,20 @@ export function FinancialControlPanel({ control }: { control: FinancialControl }
       </FinancialSection>
     </section>
   );
+}
+
+function movementTypeLabel(type: FinancialControl["movements"][number]["type"]) {
+  const labels: Record<FinancialControl["movements"][number]["type"], string> = {
+    credito: "Crédito",
+    rendimento: "Rendimento",
+    despesa: "Despesa",
+    compra: "Compra (legado)",
+    pagamento: "Pagamento (legado)",
+    devolucao: "Devolução",
+    ajuste: "Ajuste",
+    cancelamento: "Cancelamento"
+  };
+  return labels[type];
 }
 
 function FinancialSection({

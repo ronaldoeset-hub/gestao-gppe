@@ -87,7 +87,7 @@ export default function LoginPage() {
             <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-sme-yellow" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-display font-bold tracking-tight">EDUCONECTA</p>
+            <p className="font-display font-bold tracking-tight">GPPE DIGITAL</p>
             <p className="text-xs font-medium text-blue-200">Secretaria Mun. de Educação</p>
           </div>
         </div>

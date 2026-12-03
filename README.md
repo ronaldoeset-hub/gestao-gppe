@@ -1,18 +1,12 @@
-# EDUCONECTA - Gestao Educacional Inteligente
+# GPPE Digital - Gestão Financeira Escolar
 
 Slogan: **Transformando informacao educacional em gestao inteligente**
 
-Plataforma SaaS em prototipo para organizar informacoes educacionais, com foco em escolas, conselhos, recursos, prazos, documentos, relatorios, analytics, feedback, mural, arquivos e administracao.
+Sistema institucional da Gerência de Projetos e Programas Educacionais para organizar a vida financeira das unidades escolares, conselhos, recursos, prazos, documentos e prestações de contas.
 
-## Aviso de independencia
+## Estado dos dados
 
-O EduConecta e uma plataforma independente de orgaos publicos. Este prototipo usa dados simulados e nao deve receber dados sensiveis ate validacao tecnica e administrativa.
-
-Nao ha indicacao de fornecedores, comissao, credenciamento, exclusividade, intermediacao de contratacao publica ou favorecimento.
-
-Na area de parceiros, a regra e:
-
-> A presenca da empresa possui finalidade exclusivamente publicitaria e nao representa recomendacao oficial, credenciamento, preferencia ou garantia de contratacao.
+Dados ainda não validados devem permanecer identificados como demonstrativos. Informações reais somente podem ser publicadas após validação da GPPE, com acesso por perfil e unidade escolar.
 
 ## Stack
 

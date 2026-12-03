@@ -115,7 +115,7 @@ export type FinancialMovement = {
   school: string;
   program: string;
   supplier?: string;
-  type: "compra" | "pagamento" | "devolucao" | "ajuste" | "cancelamento";
+  type: "credito" | "rendimento" | "despesa" | "compra" | "pagamento" | "devolucao" | "ajuste" | "cancelamento";
   documentNumber?: string;
   issuedAt?: string;
   paidAt?: string;

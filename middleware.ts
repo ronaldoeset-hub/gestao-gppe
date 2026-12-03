@@ -60,8 +60,7 @@ export async function middleware(request: NextRequest) {
     !isPasswordRecovery &&
     !isEducationalPortal &&
     !isInstitutionalNotice &&
-    !isControleFinanceiro &&
-    isAppRoute
+    (isAppRoute || isControleFinanceiro)
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -69,7 +68,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── 2. Usuário autenticado: verificar perfil ─────────────────────────────
-  if (user && !isWaitingApproval && !isAccessBlocked && !isLogout && isAppRoute) {
+  if (user && !isWaitingApproval && !isAccessBlocked && !isLogout && (isAppRoute || isControleFinanceiro)) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("access_status, role")
