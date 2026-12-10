@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormState, useFormStatus } from "react-dom";
-import { Banknote, ClipboardCheck, Download, Printer, Save, WalletCards } from "lucide-react";
+import { Banknote, ClipboardCheck, Download, Maximize2, Printer, Save, WalletCards } from "lucide-react";
 import { saveFinancialUnitBalances } from "@/lib/actions/financial-unit-balances";
 import {
   FINANCIAL_BALANCE_BLOCKS,
@@ -157,6 +157,22 @@ export function FinancialUnitBalancesPanel({
     if (unitId) params.set("unidade", unitId);
     params.set("exercicio", String(year));
     router.push(`/controle-financeiro?${params.toString()}`);
+  }
+
+  async function openLandscape() {
+    try {
+      await document.documentElement.requestFullscreen();
+    } catch {
+      // Alguns navegadores não permitem tela cheia; a tabela continua rolável.
+    }
+    try {
+      const orientation = screen.orientation as ScreenOrientation & {
+        lock?: (orientation: string) => Promise<void>;
+      };
+      await orientation.lock?.("landscape");
+    } catch {
+      // No computador e em alguns celulares, basta girar o aparelho.
+    }
   }
 
   function updateValue(key: string, field: keyof FinancialBalanceValues, value: string) {
@@ -318,6 +334,9 @@ export function FinancialUnitBalancesPanel({
       </section>
 
       <div className="flex flex-wrap gap-2">
+        <Button type="button" onClick={openLandscape}>
+          <Maximize2 className="h-4 w-4" aria-hidden="true" /> Abrir em paisagem
+        </Button>
         <Button type="button" variant="secondary" onClick={exportCsv}>
           <Download className="h-4 w-4" aria-hidden="true" /> Esta escola (CSV)
         </Button>
