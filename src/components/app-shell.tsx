@@ -172,12 +172,14 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
           <div className="m-4 rounded-md bg-sme-navy p-4 text-white shadow-soft-sm">
             <p className="font-display text-3xl font-black leading-8 text-sme-yellow">SME/GPPE</p>
             {fullName ? (
-              <p className="mt-2 truncate text-sm font-medium text-blue-100">{fullName}</p>
+              <p className="mt-3 truncate text-sm text-blue-100">
+                <span className="font-semibold text-white">Usuário logado:</span> {fullName}
+              </p>
             ) : null}
             {role ? (
-              <span className="mt-2 inline-block rounded-lg bg-white/15 px-2 py-1 text-xs font-semibold text-white">
-                {ROLE_LABELS[role]}
-              </span>
+              <p className="mt-1 truncate text-sm text-blue-100">
+                <span className="font-semibold text-white">Função:</span> {ROLE_LABELS[role]}
+              </p>
             ) : null}
           </div>
 
