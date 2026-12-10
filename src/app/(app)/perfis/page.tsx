@@ -12,7 +12,7 @@ import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Perfis de acesso",
-  description: "Consulta e gestao dos perfis de acesso do Portal EduConecta GPPE."
+  description: "Consulta e gestão dos perfis de acesso do EduConecta GPPE."
 };
 
 export const dynamic = "force-dynamic";
