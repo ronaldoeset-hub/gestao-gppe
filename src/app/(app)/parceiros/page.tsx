@@ -41,7 +41,7 @@ export default function ParceirosPage() {
       <section className="rounded-md border border-sme-line bg-white p-5 shadow-soft">
         <div className="max-w-4xl">
           <p className="text-sm font-black uppercase tracking-wide text-sme-blue">Orientacao institucional</p>
-          <h2 className="mt-2 font-display text-2xl font-bold text-sme-navy">O Portal EduConecta GPPE nao credencia fornecedores.</h2>
+          <h2 className="mt-2 font-display text-2xl font-bold text-sme-navy">O EduConecta GPPE não credencia fornecedores.</h2>
           <p className="mt-3 text-sm leading-6 text-sme-muted">
             Esta area substitui a vitrine publicitaria por referencias aos canais oficiais de compras publicas. Contratacoes, pagamentos,
             editais e habilitacoes seguem os sistemas institucionais e a legislacao aplicavel.
