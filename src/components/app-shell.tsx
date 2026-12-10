@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,8 +11,6 @@ import {
   LogOut,
   Menu,
   Search,
-  ShieldCheck,
-  Sparkles,
   X
 } from "lucide-react";
 import { useState } from "react";
@@ -76,14 +75,14 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
         href="#conteudo-principal"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-sme-navy focus:shadow-lg"
       >
-        Pular para o conteudo principal
+        Pular para o conteúdo principal
       </a>
 
       {/* Faixa tricolor SME */}
       <div className="sme-tricolor" aria-hidden="true" />
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 border-b border-sme-navy/30 bg-gradient-to-r from-sme-navy via-sme-navy-700 to-sme-blue text-white shadow-soft">
+      <header className="sticky top-0 z-40 border-b border-sme-navy/30 bg-sme-navy text-white shadow-soft">
         <div className="flex min-h-[4.5rem] items-center gap-4 px-4 lg:px-7">
           <button
             type="button"
@@ -95,13 +94,17 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
           </button>
 
           <Link href="/dashboard" className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-sme-navy shadow-soft-sm">
-              <Sparkles className="h-7 w-7" aria-hidden="true" />
-              <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-sme-yellow" aria-hidden="true" />
-            </div>
+            <Image
+              src="/brasao-aguas-lindas.png"
+              alt="Brasão de Águas Lindas de Goiás"
+              width={160}
+              height={211}
+              className="h-14 w-auto shrink-0 object-contain"
+              priority
+            />
             <div className="min-w-0">
-              <p className="font-display truncate text-2xl font-bold tracking-tight">EDUCONECTA</p>
-              <p className="truncate text-xs font-medium text-blue-100">Secretaria Mun. de Educação — Águas Lindas</p>
+              <p className="truncate text-base font-bold tracking-tight">Secretaria Municipal de Educação de Águas Lindas de Goiás</p>
+              <p className="truncate text-xs font-medium text-blue-100">Gerência de Projetos e Programas Educacionais (GPPE) · EduConecta GPPE</p>
             </div>
           </Link>
 
@@ -154,7 +157,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
         >
           {/* mobile close */}
           <div className="flex items-center justify-between border-b border-sme-line p-4 lg:hidden">
-            <p className="font-display font-bold text-sme-navy">Menu EduConecta</p>
+            <p className="font-display font-bold text-sme-navy">Menu do sistema</p>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -166,9 +169,9 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
           </div>
 
           {/* banner */}
-          <div className="m-4 rounded-2xl bg-gradient-to-br from-sme-navy via-sme-navy-700 to-sme-blue p-4 text-white shadow-soft-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-sme-yellow">EduConecta · GPPE</p>
-            <p className="font-display mt-1 text-xl font-bold leading-6">Gestão Educacional</p>
+          <div className="m-4 rounded-md bg-sme-navy p-4 text-white shadow-soft-sm">
+            <p className="text-xs font-bold uppercase tracking-wide text-sme-yellow">GPPE · SME</p>
+            <p className="font-display mt-1 text-xl font-bold leading-6">EduConecta GPPE</p>
             {fullName ? (
               <p className="mt-2 truncate text-sm font-medium text-blue-100">{fullName}</p>
             ) : null}
@@ -250,9 +253,9 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
           <div className="border-b border-sme-line bg-white">
             <div className="mx-auto flex min-h-14 max-w-[1540px] flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm lg:px-7">
               <div className="min-w-0">
-                <p className="font-display truncate font-bold text-sme-navy">EDUCONECTA — Gestão Educacional</p>
+                <p className="font-display truncate font-bold text-sme-navy">Gerência de Projetos e Programas Educacionais (GPPE)</p>
                 <p className="truncate text-xs font-medium text-sme-muted">
-                  Plataforma independente. Sem credenciamento ou intermediação de fornecedores.
+                  Secretaria Municipal de Educação de Águas Lindas de Goiás · Sistema de gestão educacional
                 </p>
               </div>
               <Link
@@ -289,17 +292,20 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
             <div className="mx-auto grid max-w-[1540px] gap-8 md:grid-cols-[1.2fr_1fr_1fr_1fr]">
               <div>
                 <div className="flex items-center gap-3">
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-sme-navy">
-                    <ShieldCheck className="h-7 w-7" aria-hidden="true" />
-                    <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-sme-yellow" aria-hidden="true" />
-                  </div>
+                  <Image
+                    src="/brasao-aguas-lindas.png"
+                    alt="Brasão de Águas Lindas de Goiás"
+                    width={160}
+                    height={211}
+                    className="h-16 w-auto shrink-0 object-contain"
+                  />
                   <div>
-                    <p className="font-display text-2xl font-bold">EDUCONECTA</p>
-                    <p className="text-xs font-medium text-blue-200">Gestão Educacional Inteligente</p>
+                    <p className="text-base font-bold">Secretaria Municipal de Educação</p>
+                    <p className="text-xs font-medium text-blue-200">Águas Lindas de Goiás</p>
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-6 text-blue-200">
-                  Plataforma institucional para organizar dados, prazos, documentos e evidencias da gestao educacional.
+                  Gerência de Projetos e Programas Educacionais (GPPE) · EduConecta GPPE. Sistema para organizar dados, prazos, documentos e evidências da gestão educacional.
                 </p>
               </div>
               <FooterColumn title="Módulos" items={["Escolas", "Conselhos", "Recursos", "FNDE/PDDE"]} />
@@ -307,8 +313,9 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
               <div>
                 <h2 className="text-sm font-bold uppercase tracking-wide text-white">Contato e aviso</h2>
                 <ul className="mt-3 space-y-2 text-sm text-blue-200">
-                  <li>Secretaria Municipal de Educacao de Aguas Lindas de Goias</li>
-                  <li>Portal EduConecta GPPE</li>
+                  <li>Secretaria Municipal de Educação de Águas Lindas de Goiás</li>
+                  <li>Gerência de Projetos e Programas Educacionais (GPPE)</li>
+                  <li>EduConecta GPPE</li>
                   <li>
                     <Link href="/aviso-institucional" className="font-bold text-sme-yellow hover:underline">
                       Ler aviso institucional
