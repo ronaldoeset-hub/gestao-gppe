@@ -55,63 +55,17 @@ const SME_ONLY: UserRole[] = ["admin_sme"];
 
 export const menuGroups: MenuGroup[] = [
   {
-    label: "Visão Geral",
+    label: "Menu principal",
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL }
-    ]
-  },
-  {
-    label: "Gestão Escolar",
-    items: [
-      { href: "/escolas",          label: "Unidades Escolares",   icon: Building2,     roles: SME_TEC_GES_FUN },
-      { href: "/gestao-escolar",   label: "Gestão Escolar",       icon: GraduationCap, roles: SME_TEC_GES_FUN },
-      { href: "/alimentar-dados",  label: "Alimentar Dados",      icon: Database,      roles: SME_TEC_GES_FUN },
-      { href: "/diagnostico-dados",label: "Diagnóstico de Dados", icon: FileSearch,    roles: SME_TEC }
-    ]
-  },
-  {
-    label: "Conselhos e Documentos",
-    items: [
-      { href: "/conselhos",      label: "Conselhos",      icon: UsersRound, roles: SME_TEC_GES_CON },
-      { href: "/documentos",     label: "Documentos",     icon: FileText,   roles: ALL },
-      { href: "/biblioteca-sei", label: "Biblioteca SEI", icon: BookOpen,   roles: SME_TEC_GES_FUN },
-      { href: "/arquivos",       label: "Arquivos",       icon: Archive,    roles: ALL }
-    ]
-  },
-  {
-    label: "Recursos e Prestação de Contas",
-    items: [
-      { href: "/recursos",          label: "Recursos",             icon: Landmark,      roles: SME_TEC_GES_CON },
-      { href: "/controle-financeiro", label: "Controle Financeiro", icon: Calculator,  roles: SME_TEC_GES_CON },
-      { href: "/fnde-pdde",         label: "FNDE/PDDE",            icon: ClipboardCheck, roles: SME_TEC_GES_CON },
-      { href: "/prestacao-contas",  label: "Prestação de Contas",  icon: Receipt,       roles: SME_TEC_GES_CON },
-      { href: "/central-prazos",    label: "Central de Prazos",    icon: CalendarClock, roles: SME_TEC_GES_FUN },
-      { href: "/ranking-saldos",    label: "Ranking de Saldos",    icon: TrendingDown,  roles: SME_TEC }
-    ]
-  },
-  {
-    label: "Comunicação e Suporte",
-    items: [
-      { href: "/mural",          label: "Mural",          icon: Megaphone,     roles: ALL },
-      { href: "/alertas",        label: "Alertas",        icon: Bell,          roles: SME_TEC_GES, badge: "activeAlerts" },
-      { href: "/feedback",       label: "Feedback",       icon: MessageSquare, roles: ALL },
-      { href: "/ia-educacional", label: "IA Educacional", icon: Bot,           roles: SME_TEC_GES_FUN },
-      { href: "/parceiros",      label: "Parceiros",      icon: Network,       roles: ALL },
-      { href: "/redes-sociais",  label: "Redes Sociais",  icon: Share2,        roles: SME_TEC }
-    ]
-  },
-  {
-    label: "Relatórios e Analytics",
-    items: [
-      { href: "/relatorios", label: "Relatórios", icon: FileArchive, roles: SME_TEC_GES },
-      { href: "/analytics",  label: "Analytics",  icon: PieChart,    roles: SME_TEC }
-    ]
-  },
-  {
-    label: "Administração",
-    items: [
-      { href: "/perfis",       label: "Perfis de Acesso", icon: ShieldCheck, roles: SME_ONLY, badge: "pendingAccess" },
-      { href: "/administracao",label: "Administração",    icon: Settings,    roles: SME_ONLY }
+      { href: "/dashboard", label: "Início", icon: LayoutDashboard, roles: ALL },
+      { href: "/escolas", label: "Unidades", icon: Building2, roles: SME_TEC_GES_FUN },
+      { href: "/conselhos", label: "Conselhos", icon: UsersRound, roles: SME_TEC_GES_CON },
+      { href: "/alimentar-dados", label: "Alimentar Dados", icon: Database, roles: SME_TEC_GES_FUN },
+      { href: "/recursos", label: "Financeiro", icon: Landmark, roles: SME_TEC_GES_CON },
+      { href: "/prestacao-contas", label: "Prestação de Contas", icon: Receipt, roles: SME_TEC_GES_CON },
+      { href: "/documentos", label: "Documentos", icon: FileText, roles: ALL },
+      { href: "/redes-sociais", label: "Ferramentas", icon: Share2, roles: SME_TEC },
+      { href: "/administracao", label: "Administração", icon: Settings, roles: SME_ONLY, badge: "pendingAccess" }
     ]
   }
 ];
