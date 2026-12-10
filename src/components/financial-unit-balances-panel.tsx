@@ -34,9 +34,18 @@ const FIELDS: Array<{
 type ValuesState = Record<string, Record<keyof FinancialBalanceValues, string>>;
 
 function parseValue(value: string) {
-  const normalized = value.includes(",") ? value.replace(/\./g, "").replace(",", ".") : value;
+  const raw = value.replace(/R\$/g, "").replace(/\s/g, "");
+  const normalized = raw.includes(",")
+    ? raw.replace(/\./g, "").replace(",", ".")
+    : /^\d{1,3}(\.\d{3})+$/.test(raw)
+      ? raw.replace(/\./g, "")
+      : raw;
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatMoneyInput(value: number) {
+  return value ? value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
 }
 
 function initialValues(balances: FinancialUnitBalanceRow[]): ValuesState {
@@ -51,10 +60,10 @@ function initialValues(balances: FinancialUnitBalanceRow[]): ValuesState {
         );
         const source = row ?? emptyFinancialBalanceValues();
         values[key] = {
-          previousBalance: source.previousBalance ? String(source.previousBalance) : "",
-          creditedAmount: source.creditedAmount ? String(source.creditedAmount) : "",
-          yieldAmount: source.yieldAmount ? String(source.yieldAmount) : "",
-          spentAmount: source.spentAmount ? String(source.spentAmount) : ""
+          previousBalance: formatMoneyInput(source.previousBalance),
+          creditedAmount: formatMoneyInput(source.creditedAmount),
+          yieldAmount: formatMoneyInput(source.yieldAmount),
+          spentAmount: formatMoneyInput(source.spentAmount)
         };
       }
     }
@@ -411,13 +420,14 @@ export function FinancialUnitBalancesPanel({
                               <td key={`${field.key}-${resourceType}`} className="border-r border-slate-200 p-1">
                                 <input
                                   name={`${key}::${field.key}`}
-                                  type="number"
-                                  min="0"
-                                  step="0.01"
+                                  type="text"
                                   inputMode="decimal"
+                                  autoComplete="off"
                                   value={values[key]?.[field.key] ?? ""}
                                   readOnly={!canEdit}
                                   onChange={(event) => updateValue(key, field.key, event.target.value)}
+                                  onBlur={(event) => updateValue(key, field.key, formatMoneyInput(parseValue(event.target.value)))}
+                                  onWheel={(event) => event.currentTarget.blur()}
                                   aria-label={`${program}, ${field.label(exerciseYear)}, ${resourceType}`}
                                   className="h-10 w-full min-w-24 rounded border border-amber-200 bg-amber-50 px-2 text-right outline-none focus:ring-2 focus:ring-sme-yellow read-only:border-slate-200 read-only:bg-slate-50"
                                 />
