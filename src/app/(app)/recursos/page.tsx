@@ -34,12 +34,11 @@ export default async function ResourcesPage() {
       />
       <nav className="flex gap-2 overflow-x-auto rounded-md border border-slate-200 bg-white p-2 shadow-soft">
         {[
-          ["#planejamento", "Planejamento"],
-          ["#repasses", "Repasses"],
-          ["#movimentacoes", "Movimentacoes"],
-          ["#documentos-comprobatorios", "Documentos"],
-          ["#prestacao-contas", "Prestacao"],
-          ["#alertas-vencimentos", "Alertas"]
+          ["/recursos", "Recursos"],
+          ["/controle-financeiro", "Controle Financeiro"],
+          ["/fnde-pdde", "FNDE/PDDE"],
+          ["/ranking-saldos", "Saldos parados"],
+          ["/central-prazos", "Central de Prazos"]
         ].map(([href, label]) => (
           <a key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-sme-blue">
             {label}
