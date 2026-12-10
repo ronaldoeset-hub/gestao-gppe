@@ -11,6 +11,78 @@ export const revalidate = 3600;
 
 const CANAIS = [
   {
+    nome: "Instagram do departamento",
+    handle: "@diretoriadeprojetosemacao",
+    descricao: "Diretoria de Projetos em ação.",
+    link: "https://www.instagram.com/diretoriadeprojetosemacao",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Ronaldo",
+    handle: "@ronaldo303_",
+    descricao: "Técnico da equipe GPPE.",
+    link: "https://www.instagram.com/ronaldo303_",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Daylane Jesus",
+    handle: "@daylanejesus",
+    descricao: "Técnica da equipe GPPE.",
+    link: "https://www.instagram.com/daylanejesus",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Adenice Castro Ferreira",
+    handle: "@adenice_castro",
+    descricao: "Técnica da equipe GPPE.",
+    link: "https://www.instagram.com/adenice_castro",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Bela Pereira",
+    handle: "@bela.pereira7070",
+    descricao: "Técnica da equipe GPPE.",
+    link: "https://www.instagram.com/bela.pereira7070",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Humberto Silva",
+    handle: "@humberto298011",
+    descricao: "Técnico da equipe GPPE.",
+    link: "https://www.instagram.com/humberto298011",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Marcos Felipe",
+    handle: "@marcos.fegr",
+    descricao: "Técnico da equipe GPPE.",
+    link: "https://www.instagram.com/marcos.fegr",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Pedro P Coelho",
+    handle: "@ppsousa75",
+    descricao: "Técnico da equipe GPPE.",
+    link: "https://www.instagram.com/ppsousa75",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
+    nome: "Karine Magalhães",
+    handle: "@karine.magalhaes.7758",
+    descricao: "Técnica da equipe GPPE.",
+    link: "https://www.instagram.com/karine.magalhaes.7758",
+    categoria: "Instagram da Equipe GPPE",
+    cor: "border-sme-blue/30 bg-sme-blue-soft"
+  },
+  {
     nome: "Site oficial da SME",
     handle: "smeaguaslindas.com",
     descricao: "Portal oficial da Secretaria Municipal de Educação de Águas Lindas de Goiás com notícias, editais e documentos.",
