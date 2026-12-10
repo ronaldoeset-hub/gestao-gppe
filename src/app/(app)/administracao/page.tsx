@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Administração — EduConecta GPPE"
 };
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 export default async function AdministracaoPage() {
   const enabled = isSupabaseEnabled();
