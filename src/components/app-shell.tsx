@@ -170,8 +170,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
 
           {/* banner */}
           <div className="m-4 rounded-md bg-sme-navy p-4 text-white shadow-soft-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-sme-yellow">GPPE · SME</p>
-            <p className="font-display mt-1 text-xl font-bold leading-6">EduConecta GPPE</p>
+            <p className="font-display text-3xl font-black leading-8 text-sme-yellow">SME/GPPE</p>
             {fullName ? (
               <p className="mt-2 truncate text-sm font-medium text-blue-100">{fullName}</p>
             ) : null}
