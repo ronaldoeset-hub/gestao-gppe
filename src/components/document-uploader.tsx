@@ -58,13 +58,21 @@ export function DocumentUploader() {
   const [state, formAction] = useFormState(createDocument, initialActionState);
   const [fileName, setFileName] = useState("");
   const [schools, setSchools] = useState<SchoolOption[]>([]);
+  const [loadingSchools, setLoadingSchools] = useState(true);
   const tone = state.ok ? "success" : state.message ? "error" : "neutral";
 
   useEffect(() => {
     async function loadSchools() {
-      const supabase = createClient();
-      const { data } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
-      setSchools(data ?? []);
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
+        if (error) throw error;
+        setSchools(data ?? []);
+      } catch {
+        setSchools([]);
+      } finally {
+        setLoadingSchools(false);
+      }
     }
 
     loadSchools();
@@ -78,9 +86,10 @@ export function DocumentUploader() {
           <select
             name="school_unit_id"
             required
+            disabled={loadingSchools}
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
           >
-            <option value="">Selecione</option>
+            <option value="">{loadingSchools ? "Carregando unidades..." : schools.length ? "Selecione" : "Nenhuma unidade disponível"}</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name}
@@ -126,7 +135,7 @@ export function DocumentUploader() {
         />
       </label>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <FormMessage tone={tone}>{state.message || "O arquivo sera enviado ao Storage e registrado por Server Action."}</FormMessage>
+        <FormMessage tone={tone}>{state.message || "Confira a unidade, a categoria e o arquivo antes de enviar."}</FormMessage>
         <SubmitButton />
       </div>
     </form>

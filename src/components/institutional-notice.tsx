@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 
 export const institutionalNoticeText =
-  "O EduConecta encontra-se em fase de prototipo e validacao, com dados simulados e finalidade demonstrativa. A plataforma e independente de orgaos publicos e nao realiza indicacao de fornecedores, comissao, credenciamento, exclusividade, intermediacao de contratacao publica ou favorecimento.";
+  "Confira as informações antes de utilizá-las em atos oficiais. O acesso é restrito a usuários autorizados e cada unidade visualiza somente os dados do seu vínculo, conforme o perfil aprovado pela GPPE.";
 
 type InstitutionalNoticeProps = {
   compact?: boolean;
@@ -16,7 +16,7 @@ export function InstitutionalNotice({ compact = false }: InstitutionalNoticeProp
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="font-black">{compact ? "Sistema em validacao interna" : "Aviso institucional"}</h2>
+          <h2 className="font-black">{compact ? "Acesso restrito" : "Aviso institucional"}</h2>
           <p className="mt-1 text-sm leading-6">{institutionalNoticeText}</p>
           {!compact ? (
             <Link href="/aviso-institucional" className="mt-3 inline-flex text-sm font-black text-[#003b7a] hover:underline">

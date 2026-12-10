@@ -107,7 +107,7 @@ export function SchoolUnitForm() {
         </label>
       </div>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <FormMessage tone={tone}>{state.message || "Os dados serao gravados por Server Action na tabela school_units."}</FormMessage>
+        <FormMessage tone={tone}>{state.message || "Confira os dados antes de salvar a unidade."}</FormMessage>
         <SubmitButton />
       </div>
     </form>

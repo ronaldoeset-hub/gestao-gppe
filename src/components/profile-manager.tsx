@@ -46,13 +46,21 @@ export function ProfileManager({ profiles }: ProfileManagerProps) {
   const [schoolUnitId, setSchoolUnitId] = useState("");
   const [phone, setPhone] = useState("");
   const [schools, setSchools] = useState<SchoolOption[]>([]);
+  const [loadingSchools, setLoadingSchools] = useState(true);
   const tone = state.ok ? "success" : state.message ? "error" : "neutral";
 
   useEffect(() => {
     async function loadSchools() {
-      const supabase = createClient();
-      const { data } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
-      setSchools(data ?? []);
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
+        if (error) throw error;
+        setSchools(data ?? []);
+      } catch {
+        setSchools([]);
+      } finally {
+        setLoadingSchools(false);
+      }
     }
 
     loadSchools();
@@ -137,9 +145,10 @@ export function ProfileManager({ profiles }: ProfileManagerProps) {
             name="school_unit_id"
             value={schoolUnitId}
             onChange={(event) => setSchoolUnitId(event.target.value)}
+            disabled={loadingSchools}
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
           >
-            <option value="">Sem vinculo</option>
+            <option value="">{loadingSchools ? "Carregando unidades..." : "Sem vínculo"}</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name}
@@ -159,7 +168,7 @@ export function ProfileManager({ profiles }: ProfileManagerProps) {
         </label>
       </div>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <FormMessage tone={tone}>{state.message || "O login deve ser criado antes em Authentication > Users no Supabase."}</FormMessage>
+        <FormMessage tone={tone}>{state.message || "Selecione um usuário já cadastrado para atualizar o perfil e o vínculo."}</FormMessage>
         <SubmitButton />
       </div>
     </form>

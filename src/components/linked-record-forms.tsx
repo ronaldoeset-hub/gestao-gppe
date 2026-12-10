@@ -24,23 +24,31 @@ type SchoolOption = {
 function useSchoolOptions() {
   const [schools, setSchools] = useState<SchoolOption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     async function loadSchools() {
-      const supabase = createClient();
-      const { data } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
-      setSchools(data ?? []);
-      setLoading(false);
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
+        if (error) throw error;
+        setSchools(data ?? []);
+      } catch {
+        setSchools([]);
+        setLoadError(true);
+      } finally {
+        setLoading(false);
+      }
     }
 
     loadSchools();
   }, []);
 
-  return { schools, loading };
+  return { schools, loading, loadError };
 }
 
 function SchoolSelect({ allowEmpty = false }: { allowEmpty?: boolean }) {
-  const { schools, loading } = useSchoolOptions();
+  const { schools, loading, loadError } = useSchoolOptions();
 
   return (
     <select
@@ -49,7 +57,17 @@ function SchoolSelect({ allowEmpty = false }: { allowEmpty?: boolean }) {
       className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
       disabled={loading}
     >
-      {allowEmpty ? <option value="">Todas as unidades</option> : <option value="">Selecione</option>}
+      <option value="">
+        {loading
+          ? "Carregando unidades..."
+          : loadError
+            ? "Não foi possível carregar as unidades"
+            : allowEmpty
+              ? "Todas as unidades"
+              : schools.length
+                ? "Selecione"
+                : "Nenhuma unidade disponível"}
+      </option>
       {schools.map((school) => (
         <option key={school.id} value={school.id}>
           {school.name}
@@ -122,7 +140,7 @@ export function CouncilForm() {
           </select>
         </label>
       </div>
-      <SubmitRow status={state.message} ok={state.ok} idleText="Os dados serao gravados por Server Action na tabela school_councils." label="Salvar conselho" />
+      <SubmitRow status={state.message} ok={state.ok} idleText="Confira os dados antes de salvar o conselho." label="Salvar conselho" />
     </form>
   );
 }
@@ -166,7 +184,7 @@ export function ResourceForm() {
           </select>
         </label>
       </div>
-      <SubmitRow status={state.message} ok={state.ok} idleText="Os dados serao gravados por Server Action na tabela resource_transfers." label="Salvar recurso" />
+      <SubmitRow status={state.message} ok={state.ok} idleText="Confira os dados antes de salvar o recurso." label="Salvar recurso" />
     </form>
   );
 }
@@ -183,7 +201,7 @@ export function AccountabilityForm() {
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Referencia
-          <input name="reference_period" required placeholder="1o quadrimestre de 2026" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
+          <input name="reference_period" required placeholder="Ex.: 1º quadrimestre de 2026" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Prazo
@@ -207,7 +225,7 @@ export function AccountabilityForm() {
           <input name="technical_opinion" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
       </div>
-      <SubmitRow status={state.message} ok={state.ok} idleText="Os dados serao gravados por Server Action na tabela accountabilities." label="Salvar prestacao" />
+      <SubmitRow status={state.message} ok={state.ok} idleText="Confira os dados antes de salvar a prestação de contas." label="Salvar prestacao" />
     </form>
   );
 }
@@ -243,7 +261,7 @@ export function AlertForm() {
           <input name="due_date" type="date" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
       </div>
-      <SubmitRow status={state.message} ok={state.ok} idleText="Os dados serao gravados por Server Action na tabela alerts." label="Salvar alerta" />
+      <SubmitRow status={state.message} ok={state.ok} idleText="Confira os dados antes de salvar o alerta." label="Salvar alerta" />
     </form>
   );
 }
