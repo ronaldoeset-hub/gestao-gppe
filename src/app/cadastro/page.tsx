@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Building2, Lock, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, Building2, Lock, Mail, Phone, UserRound } from "lucide-react";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 import { FormMessage } from "@/components/ui/form-message";
 import { schoolUnits } from "@/lib/data";
@@ -68,7 +69,7 @@ export default function CadastroPage() {
   return (
     <main className="grid min-h-screen lg:grid-cols-[1fr_1.2fr]">
       {/* Painel esquerdo — identidade SME */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-sme-navy via-sme-navy-700 to-sme-blue p-8 text-white lg:p-14">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-sme-navy p-8 text-white lg:p-14">
         <div className="sme-tricolor absolute left-0 right-0 top-0" aria-hidden="true" />
 
         <div className="relative mt-4">
@@ -79,21 +80,25 @@ export default function CadastroPage() {
         </div>
 
         <div className="relative max-w-sm">
-          <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-sme-navy shadow-soft-sm">
-            <ShieldCheck className="h-8 w-8" aria-hidden="true" />
-            <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-sme-yellow" aria-hidden="true" />
-          </div>
+          <Image
+            src="/brasao-aguas-lindas.png"
+            alt="Brasão de Águas Lindas de Goiás"
+            width={160}
+            height={211}
+            className="h-20 w-auto object-contain"
+            priority
+          />
           <span className="mt-5 inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-sme-yellow">
             Solicitação de acesso
           </span>
           <h1 className="font-display mt-3 text-4xl font-bold leading-tight">
-            Cadastro EduConecta
+            Solicitação de acesso ao EduConecta GPPE
           </h1>
           <p className="mt-4 text-sm leading-7 text-blue-100">
             Preencha o formulário com seus dados. Após o envio, seu acesso ficará <strong className="text-sme-yellow">pendente</strong> até a aprovação manual do administrador da SME.
           </p>
           <div className="mt-6 space-y-2 text-sm font-medium text-blue-200">
-            <p>✓ Dados protegidos pelo Supabase Auth</p>
+            <p>✓ Acesso sujeito à aprovação da GPPE</p>
             <p>✓ Aprovação individual por administrador</p>
             <p>✓ Acesso limitado à sua unidade</p>
           </div>
@@ -101,7 +106,7 @@ export default function CadastroPage() {
 
         <div>
           <div className="h-1 w-24 rounded-full bg-sme-yellow opacity-80" aria-hidden="true" />
-          <p className="mt-3 text-xs text-blue-300">Águas Lindas de Goiás · SME · {new Date().getFullYear()}</p>
+          <p className="mt-3 text-xs text-blue-300">Secretaria Municipal de Educação de Águas Lindas de Goiás · GPPE · {new Date().getFullYear()}</p>
         </div>
       </section>
 
