@@ -4,7 +4,7 @@ import { institutionalNoticeText } from "@/components/institutional-notice";
 
 export const metadata = {
   title: "Aviso Institucional - EduConecta",
-  description: "Aviso sobre independencia, prototipo e uso demonstrativo do EduConecta."
+  description: "Aviso sobre acesso, conferência de dados e uso institucional do EduConecta GPPE."
 };
 
 export default function InstitutionalNoticePage() {
@@ -21,7 +21,7 @@ export default function InstitutionalNoticePage() {
             <ShieldAlert className="h-8 w-8" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-wide text-amber-500">Prototipo independente</p>
+            <p className="text-sm font-black uppercase tracking-wide text-amber-500">Uso institucional</p>
             <h1 className="mt-2 text-3xl font-black text-sme-ink">Aviso Institucional EduConecta</h1>
           </div>
         </div>
@@ -29,16 +29,16 @@ export default function InstitutionalNoticePage() {
         <div className="mt-6 space-y-4 text-sm leading-7 text-slate-700">
           <p>{institutionalNoticeText}</p>
           <p>
-            A aplicacao esta sendo estruturada como plataforma SaaS demonstrativa para organizacao de informacoes educacionais,
-            incluindo recursos, conselhos, documentos, prazos, relatorios, analytics e comunicacao.
+            A plataforma organiza informações educacionais da rede, incluindo unidades, conselhos, recursos,
+            documentos, prazos, prestação de contas e relatórios.
           </p>
           <p>
             A eventual utilizacao por qualquer instituicao depende de validacao tecnica, administrativa e juridica, incluindo definicao de responsabilidades,
             regras de acesso, politica de dados, rotina de backup e demais controles necessarios.
           </p>
           <p>
-            Durante os testes, recomenda-se utilizar apenas dados ficticios, demonstrativos ou informacoes previamente autorizadas, evitando a insercao de
-            dados pessoais sensiveis, documentos sigilosos ou informacoes que exijam tratamento institucional formal.
+            Registre somente informações necessárias ao acompanhamento institucional e evite inserir dados pessoais
+            sensíveis ou documentos sigilosos sem autorização e tratamento formal adequados.
           </p>
           <p>
             A area de parceiros possui finalidade exclusivamente publicitaria e nao representa recomendacao oficial, credenciamento,
