@@ -19,6 +19,7 @@ type SchoolUnitRow = {
   type: "escola" | "creche" | "cemei" | "conveniada";
   district: string | null;
   manager_name: string | null;
+  school_councils: { status: Council["status"]; mandate_end: string }[] | null;
 };
 
 type CouncilRow = {
@@ -61,8 +62,9 @@ type AlertRow = {
   id: string;
   title: string;
   description: string;
-  severity: Alert["severity"];
+  severity: string;
   due_date: string | null;
+  resolved_at?: string | null;
 };
 
 type DocumentRow = {
@@ -82,7 +84,6 @@ type ProfileRow = {
   created_at: string;
   access_status?: ProfileRecord["accessStatus"] | null;
   school_unit_id?: string | null;
-  school_units: { name: string } | { name: string }[] | null;
 };
 
 type FinancialAllocationRow = {
@@ -214,22 +215,27 @@ export async function getSchoolUnits(): Promise<SchoolUnit[]> {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("school_units")
-      .select("id,name,inep,type,district,manager_name")
+      .select("id,name,inep,type,district,manager_name,school_councils(status,mandate_end)")
       .order("name", { ascending: true });
 
     if (error || !data?.length) {
       return [];
     }
 
-    return (data as SchoolUnitRow[]).map((unit, index) => ({
-      id: unit.id,
-      name: unit.name,
-      inep: unit.inep ?? "",
-      type: typeLabels[unit.type],
-      district: unit.district ?? "",
-      manager: unit.manager_name ?? `Gestor(a) da Unidade ${String(index + 1).padStart(2, "0")}`,
-      councilStatus: index % 8 === 0 ? "pendente" : index % 6 === 0 ? "atencao" : "regular"
-    }));
+    return (data as SchoolUnitRow[]).map((unit) => {
+      const councils = [...(unit.school_councils ?? [])].sort(
+        (a, b) => new Date(b.mandate_end).getTime() - new Date(a.mandate_end).getTime()
+      );
+      return {
+        id: unit.id,
+        name: unit.name,
+        inep: unit.inep ?? "",
+        type: typeLabels[unit.type],
+        district: unit.district ?? "",
+        manager: unit.manager_name ?? "Gestor não informado",
+        councilStatus: councils[0]?.status ?? "pendente"
+      };
+    });
   } catch {
     return shouldUseMockData() ? schoolUnits : [];
   }
@@ -515,23 +521,41 @@ export async function getAlerts(): Promise<Alert[]> {
 
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("alerts")
-      .select("id,title,description,severity,due_date")
+      .select("id,title,description,severity,due_date,resolved_at")
       .is("resolved_at", null)
       .order("due_date", { ascending: true });
+
+    if (error?.message?.includes("resolved_at")) {
+      const fallback = await supabase
+        .from("alerts")
+        .select("id,title,description,severity,due_date")
+        .order("due_date", { ascending: true });
+      data = fallback.data as typeof data;
+      error = fallback.error;
+    }
 
     if (error || !data?.length) {
       return [];
     }
 
-    return (data as AlertRow[]).map((item) => ({
-      id: item.id,
-      title: item.title,
-      description: item.description,
-      severity: item.severity,
-      dueDate: item.due_date ?? new Date().toISOString()
-    }));
+    const normalizeSeverity = (value: string): Alert["severity"] => {
+      const normalized = value.toLowerCase();
+      if (["alta", "alto", "critica", "crítica", "critico", "crítico"].includes(normalized)) return "alta";
+      if (["baixa", "baixo"].includes(normalized)) return "baixa";
+      return "media";
+    };
+
+    return (data as AlertRow[])
+      .filter((item) => !item.resolved_at)
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        severity: normalizeSeverity(item.severity),
+        dueDate: item.due_date ?? new Date().toISOString()
+      }));
   } catch {
     return shouldUseMockData() ? alerts : [];
   }
@@ -582,15 +606,18 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
 
   try {
     const supabase = await createClient();
+    // Não embutir school_units aqui: profiles <-> school_units tem duas
+    // relações (school_unit_id e updated_by), e o embed sem FK explícita
+    // pode falhar por ambiguidade, zerando a lista de usuários.
     let { data, error } = await supabase
       .from("profiles")
-      .select("id,full_name,role,phone,created_at,access_status,school_unit_id,school_units(name)")
+      .select("id,full_name,role,phone,created_at,access_status,school_unit_id")
       .order("created_at", { ascending: false });
 
     if (error?.message?.includes("access_status")) {
       const fallback = await supabase
         .from("profiles")
-        .select("id,full_name,role,phone,created_at,school_unit_id,school_units(name)")
+        .select("id,full_name,role,phone,created_at,school_unit_id")
         .order("created_at", { ascending: false });
       data = fallback.data as typeof data;
       error = fallback.error;
@@ -600,11 +627,19 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
       return [];
     }
 
-    return (data as ProfileRow[]).map((item) => ({
+    const profiles = data as ProfileRow[];
+    const unitIds = [...new Set(profiles.map((item) => item.school_unit_id).filter(Boolean))] as string[];
+    const unitNames = new Map<string, string>();
+    if (unitIds.length) {
+      const { data: units } = await supabase.from("school_units").select("id,name").in("id", unitIds);
+      for (const unit of units ?? []) unitNames.set(unit.id, unit.name);
+    }
+
+    return profiles.map((item) => ({
       id: item.id,
       fullName: item.full_name,
       role: item.role,
-      school: relatedSchoolName(item.school_units),
+      school: item.school_unit_id ? unitNames.get(item.school_unit_id) ?? "Unidade não informada" : "Sem vínculo",
       schoolUnitId: item.school_unit_id ?? undefined,
       phone: item.phone ?? "",
       createdAt: item.created_at,
