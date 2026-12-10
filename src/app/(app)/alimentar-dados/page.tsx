@@ -15,7 +15,7 @@ export default function FeedDataPage() {
     <div className="space-y-6">
       <ModuleHeader
         title="Alimentar dados"
-        description="Atualize as principais bases do Portal EduConecta GPPE em um fluxo unico, com gravacao por Server Actions e vinculo direto as unidades escolares."
+        description="Atualize as principais bases do EduConecta GPPE em um fluxo único, com vínculo direto às unidades escolares."
         icon={ClipboardCheck}
       />
 
