@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileCheck2, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { FormMessage } from "@/components/ui/form-message";
 import { createClient } from "@/lib/supabase/client";
 
@@ -32,7 +33,7 @@ export default function NewPasswordPage() {
     const { error } = await supabase.auth.updateUser({ password });
 
     if (error) {
-      setMessage("Nao foi possivel atualizar a senha. Abra novamente o link recebido por e-mail.");
+      setMessage("Não foi possível atualizar a senha. Abra novamente o link recebido por e-mail.");
       setIsSaving(false);
       return;
     }
@@ -46,19 +47,24 @@ export default function NewPasswordPage() {
     <main className="grid min-h-screen bg-sme-surface lg:grid-cols-[1.15fr_0.85fr]">
       <section className="flex min-h-[42vh] flex-col justify-between bg-sme-blue p-8 text-white lg:min-h-screen lg:p-12">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-md bg-sme-yellow text-sme-ink">
-            <FileCheck2 className="h-7 w-7" aria-hidden="true" />
-          </div>
+          <Image
+            src="/brasao-aguas-lindas.png"
+            alt="Brasão de Águas Lindas de Goiás"
+            width={160}
+            height={211}
+            className="h-16 w-auto shrink-0 object-contain"
+            priority
+          />
           <div>
-            <p className="font-bold">SME Aguas Lindas de Goias</p>
-            <p className="text-sm text-sky-100">Gerencia GPPE</p>
+            <p className="font-bold">Secretaria Municipal de Educação de Águas Lindas de Goiás</p>
+            <p className="text-sm text-sky-100">Gerência de Projetos e Programas Educacionais (GPPE)</p>
           </div>
         </div>
         <div className="max-w-2xl">
-          <p className="mb-3 inline-flex rounded-md bg-white/12 px-3 py-1 text-sm font-semibold">Recuperacao de acesso</p>
+          <p className="mb-3 inline-flex rounded-md bg-white/12 px-3 py-1 text-sm font-semibold">Recuperação de acesso</p>
           <h1 className="text-4xl font-bold leading-tight lg:text-5xl">Defina uma nova senha</h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-sky-50">
-            Use esta tela apenas quando chegar pelo link de recuperacao enviado para o seu e-mail.
+            Use esta tela apenas quando chegar pelo link de recuperação enviado para o seu e-mail.
           </p>
         </div>
         <div className="h-2 w-40 rounded-full bg-gradient-to-r from-sme-yellow via-white to-sme-red" />
@@ -80,7 +86,7 @@ export default function NewPasswordPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               className="h-11 w-full border-0 outline-none"
-              placeholder="Minimo de 6 caracteres"
+              placeholder="Mínimo de 6 caracteres"
             />
           </div>
 
