@@ -3,12 +3,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Gestão de Recursos e Conselhos - GPPE",
-    template: "%s | GPPE"
+    default: "EduConecta GPPE | Secretaria Municipal de Educação de Águas Lindas de Goiás",
+    template: "%s | EduConecta GPPE"
   },
-  description: "Sistema interno para gestão de recursos, conselhos escolares e prestação de contas da SME.",
+  description: "Sistema da Gerência de Projetos e Programas Educacionais (GPPE) da Secretaria Municipal de Educação de Águas Lindas de Goiás para gestão de recursos, conselhos escolares e prestação de contas.",
   openGraph: {
-    title: "Gestão de Recursos e Conselhos - GPPE",
+    title: "EduConecta GPPE | Secretaria Municipal de Educação de Águas Lindas de Goiás",
     description: "Painel interno para gestão escolar, conselhos, prazos, documentos e recursos.",
     type: "website",
     locale: "pt_BR"
