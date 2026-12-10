@@ -231,7 +231,8 @@ export function FinancialUnitBalancesPanel({
   }
 
   return (
-    <form ref={panelRef} action={formAction} className="space-y-6 bg-slate-50 [&:fullscreen]:overflow-auto [&:fullscreen]:p-4">
+    <form ref={panelRef} action={formAction} className="financial-print space-y-6 bg-slate-50 [&:fullscreen]:overflow-auto [&:fullscreen]:p-4">
+      <style>{`@page{size:A4 landscape;margin:8mm}@media print{header,aside,footer{display:none!important}main{max-width:none!important;padding:0!important}body{background:#fff!important}body::before{display:none!important}.financial-print{font-size:10px;background:#fff!important}.financial-print *{box-shadow:none!important}.financial-print table{min-width:0!important;width:100%!important;font-size:9px}.financial-print input,.financial-print select{border:0!important;height:auto!important;min-width:0!important;padding:1px!important;background:transparent!important}.financial-print button{display:none!important}.financial-print section{break-inside:avoid}.financial-print .overflow-x-auto{overflow:visible!important}}`}</style>
       <input type="hidden" name="school_unit_id" value={selectedUnit.id} />
       <input type="hidden" name="exercise_year" value={exerciseYear} />
 
