@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Central de alertas e pendências operacionais do GPPE."
 };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const SEV = {
   alta: { label: "Alta prioridade", pill: "bg-red-50 text-sme-red border-sme-red/30", borda: "border-l-4 border-l-sme-red", ic: TriangleAlert },
