@@ -43,10 +43,10 @@ export default async function GestaoEscolarPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Unidades monitoradas" value={String(units.length || 55)} detail="Rede municipal" icon={Building2} tone="blue" />
-        <StatCard label="Conselhos vencidos" value={String(conselhosVencidos)} detail="Exigem renovação imediata" icon={UsersRound} tone={conselhosVencidos > 0 ? "red" : "green"} />
-        <StatCard label="Prestações pendentes" value={String(prestacoesPendentes)} detail="Aguardando envio ou análise" icon={ClipboardCheck} tone={prestacoesPendentes > 0 ? "red" : "green"} />
-        <StatCard label="Saldo disponível" value={formatCurrency(totalSaldo || 230000)} detail="A executar no exercício" icon={Landmark} tone="yellow" />
+        <Link href="/unidades" aria-label="Abrir unidades escolares" className="block transition hover:-translate-y-0.5"><StatCard label="Unidades monitoradas" value={String(units.length || 55)} detail="Clique para abrir a lista" icon={Building2} tone="blue" /></Link>
+        <Link href="/conselhos" aria-label="Abrir conselhos escolares" className="block transition hover:-translate-y-0.5"><StatCard label="Conselhos vencidos" value={String(conselhosVencidos)} detail="Clique para abrir os conselhos" icon={UsersRound} tone={conselhosVencidos > 0 ? "red" : "green"} /></Link>
+        <Link href="/prestacao-contas" aria-label="Abrir prestação de contas" className="block transition hover:-translate-y-0.5"><StatCard label="Prestações pendentes" value={String(prestacoesPendentes)} detail="Clique para abrir as prestações" icon={ClipboardCheck} tone={prestacoesPendentes > 0 ? "red" : "green"} /></Link>
+        <Link href="/recursos" aria-label="Abrir recursos financeiros" className="block transition hover:-translate-y-0.5"><StatCard label="Saldo disponível" value={formatCurrency(totalSaldo || 230000)} detail="Clique para abrir os recursos" icon={Landmark} tone="yellow" /></Link>
       </div>
 
       <section className="rounded-2xl border border-sme-line bg-white p-5 shadow-soft-sm">
