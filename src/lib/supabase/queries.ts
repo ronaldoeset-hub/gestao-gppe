@@ -628,7 +628,7 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
     }
 
     const profiles = data as ProfileRow[];
-    const unitIds = [...new Set(profiles.map((item) => item.school_unit_id).filter(Boolean))] as string[];
+    const unitIds = Array.from(new Set(profiles.map((item) => item.school_unit_id).filter(Boolean))) as string[];
     const unitNames = new Map<string, string>();
     if (unitIds.length) {
       const { data: units } = await supabase.from("school_units").select("id,name").in("id", unitIds);
