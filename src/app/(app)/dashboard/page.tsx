@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: "Resumo executivo de unidades, conselhos, recursos e prazos do GPPE."
 };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 function formatBRL(value: number) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(value);
