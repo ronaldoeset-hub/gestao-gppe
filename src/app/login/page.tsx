@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Lock, Mail, ShieldCheck } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 import { FormMessage } from "@/components/ui/form-message";
 import { createClient } from "@/lib/supabase/client";
@@ -20,9 +21,9 @@ export default function LoginPage() {
       return "E-mail ou senha incorretos. Confira os dados ou use Esqueci minha senha.";
     }
     if (normalized.includes("email not confirmed")) {
-      return "Este e-mail ainda nao foi confirmado no Supabase. Confirme o usuario em Authentication > Users.";
+      return "Este e-mail ainda não foi confirmado. Procure a administração do sistema.";
     }
-    return `Nao foi possivel entrar: ${errorMessage}`;
+    return `Não foi possível entrar: ${errorMessage}`;
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -44,32 +45,32 @@ export default function LoginPage() {
       window.location.assign("/dashboard");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Erro desconhecido no login.";
-      setMessage(`Nao foi possivel conectar ao login: ${errorMessage}`);
+      setMessage(`Não foi possível conectar ao login: ${errorMessage}`);
       setIsSubmitting(false);
     }
   }
 
   async function handlePasswordRecovery() {
     if (!email) {
-      setMessage("Informe seu e-mail para receber o link de recuperacao de senha.");
+      setMessage("Informe seu e-mail para receber o link de recuperação de senha.");
       return;
     }
     setIsRecovering(true);
-    setMessage("Enviando link de recuperacao...");
+    setMessage("Enviando link de recuperação...");
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/nova-senha`
       });
       if (error) {
-        setMessage(`Nao foi possivel enviar o link: ${error.message}`);
+        setMessage(`Não foi possível enviar o link: ${error.message}`);
         setIsRecovering(false);
         return;
       }
-      setMessage("Enviamos um link de recuperacao para o seu e-mail.");
+      setMessage("Enviamos um link de recuperação para o seu e-mail.");
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido na recuperacao.";
-      setMessage(`Nao foi possivel conectar ao Supabase: ${errorMessage}`);
+      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido na recuperação.";
+      setMessage(`Não foi possível conectar ao sistema: ${errorMessage}`);
     }
     setIsRecovering(false);
   }
@@ -77,27 +78,31 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-screen lg:grid-cols-[1fr_1fr]">
       {/* Painel esquerdo — identidade SME */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-sme-navy via-sme-navy-700 to-sme-blue p-8 text-white lg:p-14">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-sme-navy p-8 text-white lg:p-14">
         {/* faixa tricolor no topo do painel */}
         <div className="sme-tricolor absolute left-0 right-0 top-0" aria-hidden="true" />
 
         <div className="relative mt-4 flex items-center gap-3">
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-sme-navy shadow-soft-sm">
-            <ShieldCheck className="h-7 w-7" aria-hidden="true" />
-            <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-sme-yellow" aria-hidden="true" />
-          </div>
+          <Image
+            src="/brasao-aguas-lindas.png"
+            alt="Brasão de Águas Lindas de Goiás"
+            width={160}
+            height={211}
+            className="h-20 w-auto shrink-0 object-contain"
+            priority
+          />
           <div>
-            <p className="font-display font-bold tracking-tight">EDUCONECTA</p>
-            <p className="text-xs font-medium text-blue-200">Secretaria Mun. de Educação</p>
+            <p className="font-bold tracking-tight">Secretaria Municipal de Educação</p>
+            <p className="text-xs font-medium text-blue-200">Águas Lindas de Goiás</p>
           </div>
         </div>
 
         <div className="relative max-w-xl">
           <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-sme-yellow">
-            Plataforma independente · GPPE
+            Gerência de Projetos e Programas Educacionais (GPPE)
           </span>
           <h1 className="font-display mt-4 text-4xl font-bold leading-tight lg:text-5xl">
-            Gestão Educacional Inteligente
+            EduConecta GPPE
           </h1>
           <p className="mt-4 text-base leading-7 text-blue-100">
             Escolas, conselhos, recursos, prazos, documentos e indicadores em um único ambiente seguro.
@@ -111,7 +116,7 @@ export default function LoginPage() {
 
         <div>
           <div className="h-1 w-32 rounded-full bg-sme-yellow opacity-80" aria-hidden="true" />
-          <p className="mt-3 text-xs text-blue-300">Águas Lindas de Goiás · SME · {new Date().getFullYear()}</p>
+          <p className="mt-3 text-xs text-blue-300">Secretaria Municipal de Educação de Águas Lindas de Goiás · GPPE · {new Date().getFullYear()}</p>
         </div>
       </section>
 
