@@ -11,6 +11,22 @@ export const revalidate = 3600;
 
 const CANAIS = [
   {
+    nome: "FNDE — PDDE Info",
+    handle: "fnde.gov.br/pddeinfo",
+    descricao: "Consulta de escolas no PDDE Info.",
+    link: "https://www.fnde.gov.br/pddeinfo/pddeinfo/escola/consultar",
+    categoria: "Ferramentas de Trabalho",
+    cor: "border-sme-green/20 bg-emerald-50"
+  },
+  {
+    nome: "FNDE — SIGEF Liberações",
+    handle: "fnde.gov.br/sigefweb",
+    descricao: "Consulta de liberações no SIGEF.",
+    link: "https://www.fnde.gov.br/sigefweb/index.php/liberacoes",
+    categoria: "Ferramentas de Trabalho",
+    cor: "border-sme-green/20 bg-emerald-50"
+  },
+  {
     nome: "Instagram do departamento",
     handle: "@diretoriadeprojetosemacao",
     descricao: "Diretoria de Projetos em ação.",
