@@ -3,7 +3,7 @@ import { Clock3, LogOut, ShieldCheck } from "lucide-react";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 
 export const metadata = {
-  title: "Aguardando aprovacao - EduConecta",
+  title: "Aguardando aprovação - EduConecta GPPE",
   description: "Cadastro recebido e aguardando aprovacao administrativa."
 };
 
