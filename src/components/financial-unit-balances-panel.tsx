@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormState, useFormStatus } from "react-dom";
 import { Banknote, ClipboardCheck, Download, Maximize2, Printer, Save, WalletCards } from "lucide-react";
@@ -103,6 +103,7 @@ export function FinancialUnitBalancesPanel({
   loadError?: string;
 }) {
   const router = useRouter();
+  const panelRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<ValuesState>(() => initialValues(balances));
   const [state, formAction] = useFormState(saveFinancialUnitBalances, initialActionState);
 
@@ -161,7 +162,7 @@ export function FinancialUnitBalancesPanel({
 
   async function openLandscape() {
     try {
-      await document.documentElement.requestFullscreen();
+      await panelRef.current?.requestFullscreen();
     } catch {
       // Alguns navegadores não permitem tela cheia; a tabela continua rolável.
     }
@@ -230,7 +231,7 @@ export function FinancialUnitBalancesPanel({
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={panelRef} action={formAction} className="space-y-6 bg-slate-50 [&:fullscreen]:overflow-auto [&:fullscreen]:p-4">
       <input type="hidden" name="school_unit_id" value={selectedUnit.id} />
       <input type="hidden" name="exercise_year" value={exerciseYear} />
 
