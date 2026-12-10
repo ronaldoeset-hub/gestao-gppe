@@ -36,6 +36,11 @@ export default async function DocumentsPage() {
         description="Envio seguro para o Supabase Storage, com vinculo posterior a unidade, conselho, recurso ou prestacao de contas."
         icon={FileArchive}
       />
+      <nav className="flex gap-2 overflow-x-auto rounded-md border border-slate-200 bg-white p-2 shadow-soft">
+        {[["/documentos", "Documentos"], ["/biblioteca-sei", "Biblioteca SEI"], ["/arquivos", "Arquivos"]].map(([href, label]) => (
+          <a key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-sme-blue">{label}</a>
+        ))}
+      </nav>
       <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <DocumentUploader />
         <div className="rounded-md border border-slate-200 bg-white p-5 shadow-soft">
