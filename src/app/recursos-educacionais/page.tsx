@@ -18,7 +18,7 @@ export default function EducationalResourcesPortalPage() {
               <BookOpen className="h-8 w-8" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-black uppercase tracking-wide text-sme-yellow">Secretaria Municipal de Educacao</p>
+              <p className="text-xs font-black uppercase tracking-wide text-sme-yellow">Secretaria Municipal de Educação</p>
               <h1 className="text-2xl font-black leading-6">Portal Recursos Educacionais</h1>
             </div>
           </Link>
@@ -95,7 +95,7 @@ export default function EducationalResourcesPortalPage() {
       <footer className="bg-gradient-to-r from-[#003b7a] via-[#004a93] to-[#00326d] px-5 py-8 text-white lg:px-8">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-lg font-black">Secretaria Municipal de Educacao</p>
+            <p className="text-lg font-black">Secretaria Municipal de Educação</p>
             <p className="text-sm text-blue-100">Aguas Lindas de Goias - GO</p>
           </div>
           <Link href="https://smeaguaslindas.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-sme-yellow">
