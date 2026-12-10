@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: "Consulta e gestao dos perfis de acesso do Portal EduConecta GPPE."
 };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function RolesPage() {
   const profiles = await getProfiles();
