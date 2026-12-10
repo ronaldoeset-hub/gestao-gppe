@@ -33,7 +33,12 @@ export default async function ProtectedLayout({ children }: { children: React.Re
         .maybeSingle();
 
       role = (profile?.role as UserRole) ?? null;
-      fullName = (profile?.full_name as string) ?? null;
+      fullName =
+        (profile?.full_name as string) ??
+        (user.user_metadata?.full_name as string) ??
+        (user.user_metadata?.name as string) ??
+        user.email ??
+        null;
 
       if (role === "admin_sme") {
         const { count } = await supabase
