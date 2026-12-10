@@ -86,7 +86,7 @@ export default function ArquivosPage() {
           </div>
           <div>
             <p className="font-display font-bold text-sme-navy">Envio de arquivos</p>
-            <p className="text-sm text-sme-muted">Para enviar documentos, utilize o módulo <strong>Documentos</strong> no menu lateral. O upload direto nesta página estará disponível em breve.</p>
+            <p className="text-sm text-sme-muted">Para enviar documentos, utilize o módulo <strong>Documentos</strong> no menu lateral.</p>
           </div>
         </div>
       </div>
