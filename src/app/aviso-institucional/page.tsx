@@ -3,7 +3,7 @@ import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { institutionalNoticeText } from "@/components/institutional-notice";
 
 export const metadata = {
-  title: "Aviso Institucional - EduConecta",
+  title: "Aviso Institucional - EduConecta GPPE",
   description: "Aviso sobre acesso, conferência de dados e uso institucional do EduConecta GPPE."
 };
 
@@ -21,8 +21,8 @@ export default function InstitutionalNoticePage() {
             <ShieldAlert className="h-8 w-8" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-wide text-amber-500">Uso institucional</p>
-            <h1 className="mt-2 text-3xl font-black text-sme-ink">Aviso Institucional EduConecta</h1>
+            <p className="text-sm font-black uppercase tracking-wide text-amber-500">Secretaria Municipal de Educação de Águas Lindas de Goiás · GPPE</p>
+            <h1 className="mt-2 text-3xl font-black text-sme-ink">Aviso Institucional — EduConecta GPPE</h1>
           </div>
         </div>
 
@@ -33,16 +33,16 @@ export default function InstitutionalNoticePage() {
             documentos, prazos, prestação de contas e relatórios.
           </p>
           <p>
-            A eventual utilizacao por qualquer instituicao depende de validacao tecnica, administrativa e juridica, incluindo definicao de responsabilidades,
-            regras de acesso, politica de dados, rotina de backup e demais controles necessarios.
+            A eventual utilização por qualquer instituição depende de validação técnica, administrativa e jurídica, incluindo definição de responsabilidades,
+            regras de acesso, política de dados, rotina de backup e demais controles necessários.
           </p>
           <p>
             Registre somente informações necessárias ao acompanhamento institucional e evite inserir dados pessoais
             sensíveis ou documentos sigilosos sem autorização e tratamento formal adequados.
           </p>
           <p>
-            A area de parceiros possui finalidade exclusivamente publicitaria e nao representa recomendacao oficial, credenciamento,
-            preferencia ou garantia de contratacao.
+            A área de parceiros possui finalidade exclusivamente publicitária e não representa recomendação oficial, credenciamento,
+            preferência ou garantia de contratação.
           </p>
         </div>
       </section>
