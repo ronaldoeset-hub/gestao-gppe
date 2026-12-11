@@ -58,6 +58,7 @@ export const menuGroups: MenuGroup[] = [
     label: "Menu principal",
     items: [
       { href: "/dashboard", label: "Início", icon: LayoutDashboard, roles: ALL },
+      { href: "/novidades", label: "Novidades", icon: Megaphone, roles: ALL },
       { href: "/escolas", label: "Unidades", icon: Building2, roles: SME_TEC_GES_FUN },
       { href: "/conselhos", label: "Conselhos", icon: UsersRound, roles: SME_TEC_GES_CON },
       { href: "/alimentar-dados", label: "Alimentar Dados", icon: Database, roles: SME_TEC_GES_FUN },
