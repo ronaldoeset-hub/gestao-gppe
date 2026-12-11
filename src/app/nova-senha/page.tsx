@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 import { FormMessage } from "@/components/ui/form-message";
+import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
 
 export default function NewPasswordPage() {
@@ -79,14 +80,14 @@ export default function NewPasswordPage() {
           </label>
           <div className="mt-2 flex items-center gap-2 rounded-md border border-slate-300 px-3 focus-within:ring-2 focus-within:ring-sme-yellow">
             <LockKeyhole className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               className="h-11 w-full border-0 outline-none"
               placeholder="Mínimo de 6 caracteres"
+              autoComplete="new-password"
             />
           </div>
 
@@ -95,14 +96,14 @@ export default function NewPasswordPage() {
           </label>
           <div className="mt-2 flex items-center gap-2 rounded-md border border-slate-300 px-3 focus-within:ring-2 focus-within:ring-sme-yellow">
             <LockKeyhole className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            <input
+            <PasswordInput
               id="confirm-password"
-              type="password"
               required
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
               className="h-11 w-full border-0 outline-none"
               placeholder="Repita a nova senha"
+              autoComplete="new-password"
             />
           </div>
 
