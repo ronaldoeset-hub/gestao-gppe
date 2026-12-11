@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Megaphone } from "lucide-react";
 import { ModuleHeader } from "@/components/module-header";
+import { NewsSuggestionForm } from "@/components/news-suggestion-form";
 import { NEWS_CATEGORIES, NEWS_SOURCES, getNewsItems, type NewsCategory, type NewsSource } from "@/lib/news";
 import { formatDate } from "@/lib/utils";
 
@@ -93,6 +94,13 @@ export default async function NovidadesPage({
             Nenhuma novidade encontrada com esses filtros. A coleta traz FNDE, MEC e Undime duas vezes ao dia.
           </div>
         )}
+      </section>
+      <section className="rounded-2xl border border-sme-line bg-white p-5 shadow-soft-sm">
+        <h2 className="font-display font-bold text-sme-navy">Sugerir uma notícia</h2>
+        <p className="mt-1 text-sm text-sme-muted">Viu uma notícia do FNDE, do MEC ou da Undime que a rede precisa saber? Envie aqui.</p>
+        <div className="mt-4 max-w-2xl">
+          <NewsSuggestionForm />
+        </div>
       </section>
       <p className="text-xs text-sme-muted">
         Fonte: páginas oficiais de notícias do FNDE, do MEC e da Undime. O título abre a notícia original.
