@@ -70,12 +70,12 @@ export default async function DashboardPage() {
   ];
 
   const dashboardCards = [
-    { label: "Total unidades", value: String(totalUnidades), detail: "Rede municipal", tone: "blue" as const },
-    { label: "Conselhos vencidos", value: String(counts.vencidos), detail: "Exigem ação imediata", tone: "red" as const },
-    { label: "Vencendo em 90 dias", value: String(counts.vencendo90d), detail: "Próximos 90 dias", tone: "yellow" as const },
-    { label: "Prestações pendentes", value: String(prestacoesPendentes), detail: "Aguardando envio", tone: "red" as const },
-    { label: "Total recebido", value: formatBRL(totalRecebido), detail: `Exercício ${exerciseYear}`, tone: "green" as const },
-    { label: "Saldo disponível", value: formatBRL(saldoDisponivel), detail: "A executar", tone: "yellow" as const }
+    { label: "Total unidades", value: String(totalUnidades), detail: "Rede municipal", tone: "blue" as const, href: "/escolas" },
+    { label: "Conselhos vencidos", value: String(counts.vencidos), detail: "Exigem ação imediata", tone: "red" as const, href: "/conselhos?status=vencido" },
+    { label: "Vencendo em 90 dias", value: String(counts.vencendo90d), detail: "Próximos 90 dias", tone: "yellow" as const, href: "/conselhos?status=atencao" },
+    { label: "Prestações pendentes", value: String(prestacoesPendentes), detail: "Aguardando envio", tone: "red" as const, href: "/prestacao-contas" },
+    { label: "Total recebido", value: formatBRL(totalRecebido), detail: `Exercício ${exerciseYear}`, tone: "green" as const, href: "/relatorios" },
+    { label: "Saldo disponível", value: formatBRL(saldoDisponivel), detail: "A executar", tone: "yellow" as const, href: "/controle-financeiro" }
   ];
 
   const criticalUnits = units
