@@ -143,7 +143,6 @@ export default async function ControleFinanceiroPage({
       />
       <nav className="flex gap-2 overflow-x-auto rounded-md border border-slate-200 bg-white p-2 shadow-soft">
         {[
-          ["/recursos", "Recursos"],
           ["/controle-financeiro", "Controle Financeiro"],
           ["/fnde-pdde", "FNDE/PDDE"],
           ["/ranking-saldos", "Saldos parados"],
