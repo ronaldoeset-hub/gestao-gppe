@@ -741,3 +741,40 @@ export async function getFinancialBalancesSummary(exerciseYear: number) {
     return empty;
   }
 }
+
+export type ReceivableRow = {
+  id: string;
+  school: string;
+  program: string;
+  amountDue: number;
+  amountPaid: number;
+  status: string;
+  source: string;
+  exerciseYear: number;
+};
+
+/** Valores a receber (gppe_receivables) — hoje só PDDE Equidade Diversidades 2026, devido e não pago. A RLS limita: usuário da unidade vê só a sua. */
+export async function getReceivables(): Promise<ReceivableRow[]> {
+  if (shouldUseMockData() || !isSupabaseConfigured()) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("gppe_receivables")
+      .select("id,program,amount_due,amount_paid,status,source,exercise_year,school_units(name)")
+      .eq("status", "aguardando_repasse")
+      .order("exercise_year", { ascending: false });
+    if (error || !data?.length) return [];
+    return (data as Array<Record<string, unknown> & { school_units: { name: string } | { name: string }[] | null }>).map((row) => ({
+      id: String(row.id),
+      school: relatedSchoolName(row.school_units),
+      program: String(row.program ?? ""),
+      amountDue: Number(row.amount_due ?? 0),
+      amountPaid: Number(row.amount_paid ?? 0),
+      status: String(row.status ?? ""),
+      source: String(row.source ?? ""),
+      exerciseYear: Number(row.exercise_year ?? 0)
+    }));
+  } catch {
+    return [];
+  }
+}
