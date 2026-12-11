@@ -52,17 +52,6 @@ function SubmitButton() {
 export function DocumentUploader({ schools }: { schools: SchoolUnitOption[] }) {
   const [state, formAction] = useFormState(createDocument, initialActionState);
   const [fileName, setFileName] = useState("");
-  return (
-    <Button type="submit" disabled={pending}>
-      <Save className="h-4 w-4" aria-hidden="true" />
-      {pending ? "Enviando" : "Enviar documento"}
-    </Button>
-  );
-}
-
-export function DocumentUploader({ schools }: { schools: SchoolUnitOption[] }) {
-  const [state, formAction] = useFormState(createDocument, initialActionState);
-  const [fileName, setFileName] = useState("");
   const tone = state.ok ? "success" : state.message ? "error" : "neutral";
 
   return (
