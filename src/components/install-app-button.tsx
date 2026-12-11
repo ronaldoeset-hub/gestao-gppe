@@ -31,7 +31,7 @@ function isIos() {
 export function InstallAppButton() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
-  const [showIosHint, setShowIosHint] = useState(false);
+  const [showIosHint, setShowIosHint] = useState(true);
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
@@ -87,14 +87,28 @@ export function InstallAppButton() {
         <Download className="h-4 w-4 shrink-0 text-sme-muted" aria-hidden="true" />
         Instalar app
       </button>
-      {ios && showIosHint ? (
-        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-sme-muted">
-          <Share className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            No iPhone: toque em <strong>Compartilhar</strong> e depois em{" "}
-            <strong>Adicionar à Tela de Início</strong>.
-          </span>
-        </p>
+      {ios ? (
+        <div className="mt-3 rounded-xl border border-sme-yellow bg-sme-blue-soft p-3 text-left text-sm leading-6 text-sme-ink">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <Share className="h-4 w-4 shrink-0" aria-hidden="true" />
+            No iPhone, siga estes 3 passos:
+          </p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>
+              Toque na <strong>barra cinza embaixo</strong> da tela (onde está o
+              endereço do site) para ela abrir.
+            </li>
+            <li>
+              Toque no <strong>quadrado com seta para cima</strong>{" "}
+              (Compartilhar).
+            </li>
+            <li>
+              Desça a lista, toque em{" "}
+              <strong>Adicionar à Tela de Início</strong> e depois em{" "}
+              <strong>Adicionar</strong>.
+            </li>
+          </ol>
+        </div>
       ) : null}
     </div>
   );
