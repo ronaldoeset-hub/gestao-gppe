@@ -678,6 +678,49 @@ export async function getSchoolUnitOptions(): Promise<SchoolUnitOption[]> {
   }
 }
 
+export type FinancialUnitBalanceReportRow = {
+  id: string;
+  school: string;
+  program: string;
+  block: string;
+  resourceType: string;
+  exerciseYear: number;
+  previousBalance: number;
+  creditedAmount: number;
+  yieldAmount: number;
+  spentAmount: number;
+  finalBalance: number;
+};
+
+/** Linhas do Controle Financeiro (financial_unit_balances) — é aqui que vivem os valores creditados do PDDE Info (240 linhas, R$ 917.342 em 2026). A aba Relatórios lia só resource_transfers/financial_allocations, que estão vazias, e por isso mostrava 0 registros. A RLS limita: usuário da unidade vê só a sua. */
+export async function getFinancialUnitBalanceRows(): Promise<FinancialUnitBalanceReportRow[]> {
+  if (shouldUseMockData() || !isSupabaseConfigured()) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("financial_unit_balances")
+      .select("id,exercise_year,block_name,program_name,resource_type,previous_balance,credited_amount,yield_amount,spent_amount,final_balance,school_units(name)")
+      .order("exercise_year", { ascending: false })
+      .order("program_name", { ascending: true });
+    if (error || !data?.length) return [];
+    return (data as Array<Record<string, unknown> & { school_units: { name: string } | { name: string }[] | null }>).map((row) => ({
+      id: String(row.id),
+      school: relatedSchoolName(row.school_units),
+      program: String(row.program_name ?? ""),
+      block: String(row.block_name ?? ""),
+      resourceType: String(row.resource_type ?? ""),
+      exerciseYear: Number(row.exercise_year ?? 0),
+      previousBalance: Number(row.previous_balance ?? 0),
+      creditedAmount: Number(row.credited_amount ?? 0),
+      yieldAmount: Number(row.yield_amount ?? 0),
+      spentAmount: Number(row.spent_amount ?? 0),
+      finalBalance: Number(row.final_balance ?? 0)
+    }));
+  } catch {
+    return [];
+  }
+}
+
 /** Totais do Controle Financeiro (financial_unit_balances) do exercício. */
 export async function getFinancialBalancesSummary(exerciseYear: number) {
   const empty = { totalRecebido: 0, totalExecutado: 0, saldoDisponivel: 0 };
