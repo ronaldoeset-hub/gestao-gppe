@@ -2,6 +2,8 @@ import type { SchoolUnit } from "@/lib/types";
 import { schoolUnits as mockSchoolUnits } from "@/lib/data";
 import { isMockMode, isSupabaseEnabled } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { councilStatusFromMandateEnd } from "@/lib/council-status";
+import { schoolUnitTypeLabel } from "@/lib/unit-type";
 
 type SchoolUnitRow = {
   id: string;
@@ -17,27 +19,12 @@ type SchoolUnitRow = {
   school_councils: { status: string; mandate_end: string }[] | null;
 };
 
-const typeLabels: Record<SchoolUnitRow["type"], SchoolUnit["type"]> = {
-  escola: "Escola",
-  creche: "Creche",
-  cemei: "CEMEI",
-  conveniada: "Conveniada",
-};
-
 function councilStatusFromRows(
   rows: SchoolUnitRow["school_councils"]
 ): SchoolUnit["councilStatus"] {
   if (!rows || rows.length === 0) return "pendente";
-  const latest = rows.sort(
-    (a, b) => new Date(b.mandate_end).getTime() - new Date(a.mandate_end).getTime()
-  )[0];
-  if (!latest) return "pendente";
-  const end = new Date(latest.mandate_end);
-  const now = new Date();
-  const diff = (end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-  if (diff < 0) return "vencido";
-  if (diff <= 90) return "atencao";
-  return "regular";
+  const latest = [...rows].sort((a, b) => b.mandate_end.localeCompare(a.mandate_end))[0];
+  return councilStatusFromMandateEnd(latest?.mandate_end);
 }
 
 export async function getSchoolUnits(): Promise<SchoolUnit[]> {
@@ -61,7 +48,7 @@ export async function getSchoolUnits(): Promise<SchoolUnit[]> {
       name: unit.name,
       inep: unit.inep ?? "",
       cnpj: "",
-      type: typeLabels[unit.type],
+      type: schoolUnitTypeLabel(unit.name, unit.type),
       district: unit.district ?? "",
       manager: unit.manager_name ?? "",
       phone: "",
