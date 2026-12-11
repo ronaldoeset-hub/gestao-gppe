@@ -10,6 +10,8 @@ import type {
   SchoolUnit
 } from "@/lib/types";
 import { isMockMode, isSupabaseEnabled } from "@/lib/supabase/config";
+import { councilStatusFromMandateEnd } from "@/lib/council-status";
+import { schoolUnitTypeLabel } from "@/lib/unit-type";
 import { createClient } from "@/lib/supabase/server";
 
 type SchoolUnitRow = {
@@ -174,13 +176,6 @@ type FinancialAlertRow = {
   school_units: { name: string } | { name: string }[] | null;
 };
 
-const typeLabels: Record<SchoolUnitRow["type"], SchoolUnit["type"]> = {
-  escola: "Escola",
-  creche: "Creche",
-  cemei: "CEMEI",
-  conveniada: "Conveniada"
-};
-
 function relatedSchoolName(value: { name: string } | { name: string }[] | null) {
   if (Array.isArray(value)) {
     return value[0]?.name ?? "Unidade não informada";
@@ -230,10 +225,10 @@ export async function getSchoolUnits(): Promise<SchoolUnit[]> {
         id: unit.id,
         name: unit.name,
         inep: unit.inep ?? "",
-        type: typeLabels[unit.type],
+        type: schoolUnitTypeLabel(unit.name, unit.type),
         district: unit.district ?? "",
         manager: unit.manager_name ?? "Gestor não informado",
-        councilStatus: councils[0]?.status ?? "pendente"
+        councilStatus: councilStatusFromMandateEnd(councils[0]?.mandate_end)
       };
     });
   } catch {
@@ -271,7 +266,8 @@ export async function getCouncils(): Promise<Council[]> {
       electionDate: item.election_date ?? undefined,
       possessionDate: item.possession_date ?? undefined,
       registryDate: item.registry_date ?? undefined,
-      status: item.status
+      // Status derivado do fim do mandato (fonte única), não do campo gravado.
+      status: councilStatusFromMandateEnd(item.mandate_end)
     }));
   } catch {
     return shouldUseMockData() ? councils : [];
@@ -639,7 +635,13 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
       id: item.id,
       fullName: item.full_name,
       role: item.role,
-      school: item.school_unit_id ? unitNames.get(item.school_unit_id) ?? "Unidade não informada" : "Sem vínculo",
+      // Admin SME e técnico GPPE são da Secretaria: vínculo "SME/GPPE",
+      // não "Sem vínculo" (esse fica para usuário de unidade sem escola).
+      school: item.school_unit_id
+        ? unitNames.get(item.school_unit_id) ?? "Unidade não informada"
+        : item.role === "admin_sme" || item.role === "tecnico_gppe"
+          ? "SME/GPPE"
+          : "Sem vínculo",
       schoolUnitId: item.school_unit_id ?? undefined,
       phone: item.phone ?? "",
       createdAt: item.created_at,
@@ -647,5 +649,52 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
     }));
   } catch {
     return [];
+  }
+}
+
+export type SchoolUnitOption = { id: string; name: string };
+
+/**
+ * Unidades para os dropdowns dos formulários, carregadas no servidor
+ * (mesma rota do Controle Financeiro, que funciona). Antes cada formulário
+ * buscava no navegador e o select ficava desabilitado em "Carregando...".
+ * A RLS limita: admin/técnico veem todas; usuário da unidade, só a sua.
+ */
+export async function getSchoolUnitOptions(): Promise<SchoolUnitOption[]> {
+  if (shouldUseMockData()) {
+    return schoolUnits.map((unit) => ({ id: unit.id, name: unit.name }));
+  }
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("school_units")
+      .select("id,name")
+      .order("name", { ascending: true });
+    if (error || !data?.length) return [];
+    return data as SchoolUnitOption[];
+  } catch {
+    return [];
+  }
+}
+
+/** Totais do Controle Financeiro (financial_unit_balances) do exercício. */
+export async function getFinancialBalancesSummary(exerciseYear: number) {
+  const empty = { totalRecebido: 0, totalExecutado: 0, saldoDisponivel: 0 };
+  if (shouldUseMockData() || !isSupabaseConfigured()) return empty;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("financial_unit_balances")
+      .select("credited_amount,spent_amount,final_balance")
+      .eq("exercise_year", exerciseYear);
+    if (error || !data?.length) return empty;
+    return {
+      totalRecebido: data.reduce((sum, row) => sum + Number(row.credited_amount ?? 0), 0),
+      totalExecutado: data.reduce((sum, row) => sum + Number(row.spent_amount ?? 0), 0),
+      saldoDisponivel: data.reduce((sum, row) => sum + Number(row.final_balance ?? 0), 0)
+    };
+  } catch {
+    return empty;
   }
 }
