@@ -13,7 +13,12 @@ import type { ProfileRecord, UserRole } from "@/lib/types";
 type ProfileManagerProps = {
   profiles: ProfileRecord[];
   schools: SchoolUnitOption[];
+  /** Só administrador SME promove a técnico/admin; técnico só gerencia usuário de escola. */
+  isAdmin?: boolean;
+  currentUserId?: string | null;
 };
+
+const unitRoles: UserRole[] = ["gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola", "conselho_escolar"];
 
 const roles: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola", "conselho_escolar"];
 
@@ -33,7 +38,11 @@ function SubmitButton() {
   );
 }
 
-export function ProfileManager({ profiles, schools }: ProfileManagerProps) {
+export function ProfileManager({ profiles, schools, isAdmin = false, currentUserId }: ProfileManagerProps) {
+  const visibleProfiles = isAdmin
+    ? profiles
+    : profiles.filter((profile) => unitRoles.includes(profile.role) && profile.id !== currentUserId);
+  const visibleRoles = isAdmin ? roles : unitRoles;
   const [state, formAction] = useFormState(updateProfileFromForm, initialActionState);
   const [selectedUser, setSelectedUser] = useState("");
   const [fullName, setFullName] = useState("");
@@ -70,7 +79,7 @@ export function ProfileManager({ profiles, schools }: ProfileManagerProps) {
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
           >
             <option value="">Selecione</option>
-            {profiles.map((profile) => (
+            {visibleProfiles.map((profile) => (
               <option key={profile.id} value={profile.id}>
                 {profile.fullName} - {roleLabels[profile.role]}
               </option>
@@ -96,7 +105,7 @@ export function ProfileManager({ profiles, schools }: ProfileManagerProps) {
             onChange={(event) => setRole(event.target.value as UserRole)}
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
           >
-            {roles.map((item) => (
+            {visibleRoles.map((item) => (
               <option key={item} value={item}>
                 {roleLabels[item]}
               </option>
