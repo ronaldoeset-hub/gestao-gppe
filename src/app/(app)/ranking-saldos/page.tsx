@@ -28,20 +28,20 @@ export default async function RankingSaldosPage() {
   const rows = enabled ? ((await getRankingSaldosParados()) as RankingRow[]) : [];
 
   const exportRows = rows.map((row, index) => ({
-    Posicao: index + 1,
+    "Posição": index + 1,
     Unidade: row.escola,
     Tipo: row.tipo,
     "Saldo Parado": row.saldo_total_parado,
     "Total Recebido": row.total_recebido,
     "Total Executado": row.total_executado,
-    "% Execucao": row.percentual_execucao
+    "% Executado": row.percentual_execucao
   }));
 
   return (
     <div className="space-y-6">
       <ModuleHeader
         title="Ranking de saldos parados"
-        description="Unidades com recursos disponiveis e baixa execucao financeira, ordenadas para acompanhamento prioritario."
+        description="Unidades com recursos disponíveis e baixa execução financeira, da maior para a menor, para acompanhamento prioritário."
         icon={TrendingDown}
       />
 
@@ -49,9 +49,9 @@ export default async function RankingSaldosPage() {
         <div className="flex gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-sme-gold" aria-hidden="true" />
           <div>
-            <p className="text-sm font-black text-sme-navy">Prazo de execucao</p>
+            <p className="text-sm font-black text-sme-navy">Prazo de execução</p>
             <p className="mt-1 text-sm leading-6 text-sme-ink">
-              Conforme regra municipal, saldos nao executados ate 20 de fevereiro de 2027 devem ser acompanhados com prioridade para evitar recolhimento ao fundo municipal.
+              Conforme regra municipal, saldos não executados até 20 de fevereiro de 2027 devem ser acompanhados com prioridade para evitar recolhimento ao fundo municipal.
             </p>
           </div>
         </div>
@@ -71,7 +71,7 @@ export default async function RankingSaldosPage() {
 
       {rows.length > 0 ? (
         <>
-          <ExportButtons filename="ranking-saldos-parados-gppe" rows={exportRows} />
+          <ExportButtons filename="ranking-saldos-parados-gppe" rows={exportRows} title="Ranking de saldos parados" subtitle="Da maior para a menor · exercício atual · fonte: Controle Financeiro do EduConecta GPPE" />
           <RankingVisualTable rows={rows} />
         </>
       ) : null}
