@@ -14,6 +14,7 @@ const PUBLIC_PREFIXES = [
   "/login",
   "/cadastro",
   "/nova-senha",
+  "/recuperar-senha",
   "/aguardando-aprovacao",
   "/acesso-bloqueado",
   "/aviso-institucional",
@@ -97,7 +98,7 @@ export async function middleware(request: NextRequest) {
 
   // Recuperação de senha e logout funcionam com a sessão temporária,
   // sem exigir perfil aprovado.
-  if (matches(pathname, ["/nova-senha", "/auth/logout"])) {
+  if (matches(pathname, ["/nova-senha", "/recuperar-senha", "/auth/logout"])) {
     return response;
   }
 
