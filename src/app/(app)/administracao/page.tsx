@@ -5,6 +5,7 @@ import { StatCard } from "@/components/stat-card";
 import { UserManagementTable } from "@/components/user-management-table";
 import { getProfiles } from "@/lib/supabase/queries";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Administração — EduConecta GPPE"
@@ -15,6 +16,8 @@ export const dynamic = "force-dynamic";
 export default async function AdministracaoPage() {
   const enabled = isSupabaseEnabled();
   const profiles = enabled ? await getProfiles() : [];
+  const user = enabled ? (await (await createClient()).auth.getUser()).data.user : null;
+  const currentProfile = profiles.find((profile) => profile.id === user?.id);
 
   const pending = profiles.filter((p) => p.accessStatus === "pendente");
   const approved = profiles.filter((p) => p.accessStatus === "aprovado" || !p.accessStatus);
@@ -24,7 +27,7 @@ export default async function AdministracaoPage() {
     <div className="space-y-6">
       <ModuleHeader
         title="Administração de Usuários"
-        description="Aprove, bloqueie e gerencie os perfis de acesso. Somente administradores têm acesso a esta área."
+        description="Aprove, bloqueie e gerencie os perfis de acesso. Técnico GPPE aprova usuário de escola; criar técnico ou administrador é só com o administrador SME."
         icon={Settings}
       />
       <nav className="flex gap-2 overflow-x-auto rounded-md border border-slate-200 bg-white p-2 shadow-soft">
@@ -52,7 +55,7 @@ export default async function AdministracaoPage() {
             <h2 className="font-display font-bold text-sme-navy">Aguardando aprovação</h2>
             <span className="rounded-full bg-sme-red px-2 py-0.5 text-xs font-bold text-white">{pending.length}</span>
           </div>
-          <UserManagementTable profiles={pending} mode="pending" />
+          <UserManagementTable profiles={pending} mode="pending" currentRole={currentProfile?.role} currentUserId={user?.id} />
         </section>
       )}
 
@@ -65,7 +68,7 @@ export default async function AdministracaoPage() {
         {approved.length === 0 ? (
           <p className="rounded-2xl border border-sme-line bg-sme-surface px-4 py-6 text-center text-sm text-sme-muted">Nenhum usuário aprovado ainda.</p>
         ) : (
-          <UserManagementTable profiles={approved} mode="approved" />
+          <UserManagementTable profiles={approved} mode="approved" currentRole={currentProfile?.role} currentUserId={user?.id} />
         )}
       </section>
 
@@ -76,7 +79,7 @@ export default async function AdministracaoPage() {
             <h2 className="font-display font-bold text-sme-navy">Usuários bloqueados</h2>
             <span className="rounded-full bg-sme-muted px-2 py-0.5 text-xs font-bold text-white">{blocked.length}</span>
           </div>
-          <UserManagementTable profiles={blocked} mode="blocked" />
+          <UserManagementTable profiles={blocked} mode="blocked" currentRole={currentProfile?.role} currentUserId={user?.id} />
         </section>
       )}
     </div>
