@@ -4,6 +4,10 @@ export const roleLabels: Record<UserRole, string> = {
   admin_sme: "Administrador SME",
   tecnico_gppe: "Técnico GPPE",
   gestor_escolar: "Gestor Escolar",
+  professor: "Professor",
+  monitor: "Monitor",
+  secretario_escolar: "Secretário Escolar",
+  coordenador_pedagogico: "Coordenador Pedagógico",
   conselho_escolar: "Conselho Escolar",
   funcionario_escola: "Funcionário Escolar"
 };
