@@ -37,7 +37,7 @@ export default async function CouncilsPage() {
       <CouncilRegularityPanel councils={councils} />
       <ExportButtons
         filename="conselhos-escolares-gppe"
-        rows={councils.map((item) => ({
+        rows={[...councils].sort((a, b) => a.school.localeCompare(b.school, "pt-BR")).map((item) => ({
           Código: item.id,
           Unidade: item.school,
           Presidente: item.president,
