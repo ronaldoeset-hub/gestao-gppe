@@ -67,7 +67,7 @@ export function AppShell({ children, role, fullName, pendingCount = 0, alertCoun
   const visibleGroups = menuGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => role === null || item.roles.includes(role))
+      items: group.items.filter((item) => role !== null && item.roles.includes(role))
     }))
     .filter((group) => group.items.length > 0);
 
