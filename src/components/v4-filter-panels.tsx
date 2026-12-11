@@ -76,8 +76,9 @@ export function SchoolUnitsExplorer({ rows }: { rows: SchoolUnit[] }) {
   );
 }
 
-export function CouncilsExplorer({ rows }: { rows: Council[] }) {
-  const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]>("todos");
+export function CouncilsExplorer({ rows, initialStatus = "todos" }: { rows: Council[]; initialStatus?: string }) {
+  const validInitial = (STATUS_OPTIONS as readonly string[]).includes(initialStatus) ? (initialStatus as (typeof STATUS_OPTIONS)[number]) : "todos";
+  const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]>(validInitial);
   const filtered = useMemo(
     () =>
       rows
