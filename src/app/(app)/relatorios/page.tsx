@@ -29,6 +29,97 @@ function ReportCard({ title, description, filename, rows }: { title: string; des
   );
 }
 
+function FinancialResourcesCard({ unitBalances, resourceRows }: { unitBalances: Awaited<ReturnType<typeof getFinancialUnitBalanceRows>>; resourceRows: ExportRow[] }) {
+  const groups = new Map<string, typeof unitBalances>();
+  for (const item of unitBalances) {
+    const list = groups.get(item.school) ?? [];
+    list.push(item);
+    groups.set(item.school, list);
+  }
+  const schools = [...groups.entries()]
+    .map(([school, rows]) => ({
+      school,
+      rows: [...rows].sort((a, b) => a.program.localeCompare(b.program, "pt-BR") || a.resourceType.localeCompare(b.resourceType, "pt-BR")),
+      totalCreditado: rows.reduce((sum, r) => sum + r.creditedAmount, 0),
+      totalFinal: rows.reduce((sum, r) => sum + r.finalBalance, 0)
+    }))
+    .sort((a, b) => a.school.localeCompare(b.school, "pt-BR"));
+  const totalCreditado = schools.reduce((sum, s) => sum + s.totalCreditado, 0);
+  const totalFinal = schools.reduce((sum, s) => sum + s.totalFinal, 0);
+
+  return (
+    <section className="rounded-2xl border border-sme-line bg-white p-5 shadow-soft-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div>
+          <h2 className="font-display text-xl font-bold text-sme-navy">Recursos financeiros</h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-sme-muted">
+            Recursos recebidos (creditados) por unidade e programa: saldo anterior, valor creditado, rendimento, gasto e saldo final.
+          </p>
+          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-sme-muted">
+            {unitBalances.length} registros · {schools.length} unidades · Total creditado {formatCurrency(totalCreditado)} · Saldo final {formatCurrency(totalFinal)}
+          </p>
+        </div>
+        <ExportButtons filename="relatorio-recursos-financeiros" rows={resourceRows} />
+      </div>
+
+      <div className="mt-5 space-y-3">
+        {schools.length ? (
+          schools.map((group) => (
+            <details key={group.school} className="group rounded-xl border border-sme-line bg-sme-surface">
+              <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <span className="font-display font-bold text-sme-navy">{group.school}</span>
+                <span className="flex flex-wrap items-center gap-3 text-xs font-semibold text-sme-muted">
+                  <span>{group.rows.length} {group.rows.length === 1 ? "programa" : "programas"}</span>
+                  <span className="rounded-full bg-sme-navy px-2.5 py-1 text-white">Recebido {formatCurrency(group.totalCreditado)}</span>
+                  <span className={`rounded-full px-2.5 py-1 ${group.totalFinal > 0 ? "bg-emerald-100 text-emerald-900" : "bg-sme-line text-sme-muted"}`}>
+                    Saldo {formatCurrency(group.totalFinal)}
+                  </span>
+                </span>
+              </summary>
+              <div className="overflow-x-auto border-t border-sme-line bg-white px-2 pb-2 pt-1">
+                <table className="w-full min-w-[720px] text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wide text-sme-muted">
+                      <th className="px-3 py-2 font-bold">Programa</th>
+                      <th className="px-3 py-2 font-bold">Bloco</th>
+                      <th className="px-3 py-2 font-bold">Tipo</th>
+                      <th className="px-3 py-2 text-right font-bold">Saldo anterior</th>
+                      <th className="px-3 py-2 text-right font-bold">Creditado</th>
+                      <th className="px-3 py-2 text-right font-bold">Rendimento</th>
+                      <th className="px-3 py-2 text-right font-bold">Gasto</th>
+                      <th className="px-3 py-2 text-right font-bold">Saldo final</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.rows.map((item) => (
+                      <tr key={item.id} className="border-t border-sme-line">
+                        <td className="px-3 py-2 font-semibold text-sme-navy">{item.program}</td>
+                        <td className="px-3 py-2 text-sme-muted">{item.block}</td>
+                        <td className="px-3 py-2">
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${item.resourceType === "custeio" ? "bg-sme-blue-soft text-sme-navy" : "bg-sme-yellow/30 text-sme-navy"}`}>
+                            {item.resourceType === "custeio" ? "Custeio" : item.resourceType === "capital" ? "Capital" : item.resourceType}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(item.previousBalance)}</td>
+                        <td className="px-3 py-2 text-right font-bold tabular-nums text-emerald-700">{formatCurrency(item.creditedAmount)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(item.yieldAmount)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(item.spentAmount)}</td>
+                        <td className="px-3 py-2 text-right font-bold tabular-nums text-sme-navy">{formatCurrency(item.finalBalance)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ))
+        ) : (
+          <p className="text-sm text-sme-muted">Nenhum recurso lançado no Controle Financeiro ainda.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default async function RelatoriosPage() {
   const [units, councils, resources, accountabilities, financialControl, unitBalances] = await Promise.all([
     getSchoolUnits(),
@@ -122,7 +213,7 @@ export default async function RelatoriosPage() {
 
       <div className="grid gap-4">
         <ReportCard title="Conselhos" description="Status, presidência, mandato e unidade vinculada." filename="relatorio-conselhos" rows={councilRows} />
-        <ReportCard title="Recursos financeiros" description="Controle Financeiro por unidade e programa: saldo anterior, valor creditado, rendimento, gasto e saldo final." filename="relatorio-recursos-financeiros" rows={resourceRows} />
+        <FinancialResourcesCard unitBalances={unitBalances} resourceRows={resourceRows} />
         <ReportCard title="Prestação de contas" description="Unidade, referência, prazo e status da prestação." filename="relatorio-prestacao-contas" rows={accountabilityRows} />
         <ReportCard title="Regularidade" description="Visão consolidada por unidade, tipo, conselho e pendências." filename="relatorio-regularidade" rows={regularityRows} />
       </div>
