@@ -5,7 +5,7 @@ import { CouncilForm } from "@/components/linked-record-forms";
 import { ExportButtons } from "@/components/export-buttons";
 import { ModuleHeader } from "@/components/module-header";
 import { CouncilsExplorer } from "@/components/v4-filter-panels";
-import { getCouncils } from "@/lib/supabase/queries";
+import { getCouncils, getSchoolUnitOptions } from "@/lib/supabase/queries";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -16,13 +16,13 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function CouncilsPage() {
-  const councils = await getCouncils();
+  const [councils, schools] = await Promise.all([getCouncils(), getSchoolUnitOptions()]);
 
   return (
     <div className="space-y-6">
       <ModuleHeader
         title="Controle de Conselhos Escolares"
-        description="Acompanhe composicao, presidencia, mandato, atas, cartorio e regularidade documental dos conselhos de cada unidade."
+        description="Acompanhe composição, presidência, mandato, atas, cartório e regularidade documental dos conselhos de cada unidade."
         icon={UsersRound}
         action={
           <a href="#novo-conselho" className="inline-flex h-10 items-center gap-2 rounded-md bg-sme-blue px-3 text-sm font-semibold text-white hover:bg-sme-navy">
@@ -32,13 +32,13 @@ export default async function CouncilsPage() {
         }
       />
       <section id="novo-conselho">
-        <CouncilForm />
+        <CouncilForm schools={schools} />
       </section>
       <CouncilRegularityPanel councils={councils} />
       <ExportButtons
         filename="conselhos-escolares-gppe"
         rows={councils.map((item) => ({
-          Codigo: item.id,
+          Código: item.id,
           Unidade: item.school,
           Presidente: item.president,
           Vice: item.vicePresident ?? "",
