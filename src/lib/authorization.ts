@@ -15,6 +15,21 @@ export function isStaffRole(role: UserRole | null | undefined): boolean {
   return role === "admin_sme" || role === "tecnico_gppe";
 }
 
+/** Funções de unidade (escola). Técnico GPPE só gerencia estes perfis. */
+export const UNIT_ROLES: readonly UserRole[] = [
+  "gestor_escolar",
+  "professor",
+  "monitor",
+  "secretario_escolar",
+  "coordenador_pedagogico",
+  "funcionario_escola",
+  "conselho_escolar"
+];
+
+export function isUnitRole(role: string | null | undefined): boolean {
+  return UNIT_ROLES.includes(role as UserRole);
+}
+
 export type AuthorizedProfile = {
   id: string;
   role: UserRole;
