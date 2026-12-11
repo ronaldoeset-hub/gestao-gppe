@@ -101,14 +101,68 @@ export async function getRankingSaldosParados() {
 
   try {
     const supabase = await createClient();
+    const ano = new Date().getFullYear();
     const { data, error } = await supabase
-      .from("v_ranking_saldos_parados")
-      .select("*")
-      .gt("saldo_total_parado", 0)
-      .limit(55);
+      .from("financial_unit_balances")
+      .select(
+        "school_unit_id,previous_balance,credited_amount,yield_amount,spent_amount,final_balance,school_units(name,type)"
+      )
+      .eq("exercise_year", ano);
 
     if (error || !data) return [];
-    return data;
+
+    const porUnidade = new Map<
+      string,
+      {
+        school_unit_id: string;
+        escola: string;
+        tipo: string;
+        saldo_total_parado: number;
+        total_recebido: number;
+        total_executado: number;
+        percentual_execucao: number;
+        num_alocacoes: number;
+        ultima_liberacao: string | null;
+      }
+    >();
+
+    for (const row of data as Array<Record<string, unknown>>) {
+      const unidade = row.school_units as { name?: string; type?: string } | null;
+      const id = String(row.school_unit_id ?? "");
+      if (!id) continue;
+      const atual =
+        porUnidade.get(id) ??
+        {
+          school_unit_id: id,
+          escola: unidade?.name ?? "Unidade",
+          tipo: schoolUnitTypeLabel(unidade?.name ?? "", unidade?.type ?? ""),
+          saldo_total_parado: 0,
+          total_recebido: 0,
+          total_executado: 0,
+          percentual_execucao: 0,
+          num_alocacoes: 0,
+          ultima_liberacao: null
+        };
+      atual.saldo_total_parado += Number(row.final_balance ?? 0);
+      atual.total_recebido +=
+        Number(row.previous_balance ?? 0) +
+        Number(row.credited_amount ?? 0) +
+        Number(row.yield_amount ?? 0);
+      atual.total_executado += Number(row.spent_amount ?? 0);
+      atual.num_alocacoes += 1;
+      porUnidade.set(id, atual);
+    }
+
+    return Array.from(porUnidade.values())
+      .map((row) => ({
+        ...row,
+        percentual_execucao:
+          row.total_recebido > 0
+            ? Math.round((row.total_executado / row.total_recebido) * 1000) / 10
+            : 0
+      }))
+      .filter((row) => row.saldo_total_parado > 0)
+      .sort((a, b) => b.saldo_total_parado - a.saldo_total_parado);
   } catch {
     return [];
   }
