@@ -6,7 +6,7 @@ import { ResourceForm } from "@/components/linked-record-forms";
 import { ModuleHeader } from "@/components/module-header";
 import { ResourcesOverview } from "@/components/resources-overview";
 import { ResourcesExplorer } from "@/components/v4-filter-panels";
-import { getFinancialControl, getResources } from "@/lib/supabase/queries";
+import { getFinancialControl, getResources, getSchoolUnitOptions } from "@/lib/supabase/queries";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -17,13 +17,13 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function ResourcesPage() {
-  const [resources, financialControl] = await Promise.all([getResources(), getFinancialControl()]);
+  const [resources, financialControl, schools] = await Promise.all([getResources(), getFinancialControl(), getSchoolUnitOptions()]);
 
   return (
     <div className="space-y-6">
       <ModuleHeader
         title="Controle de Recursos"
-        description="Registre programas, fontes, valores liberados, saldo disponivel e situacao de execucao por unidade escolar."
+        description="Registre programas, fontes, valores liberados, saldo disponível e situação de execução por unidade escolar."
         icon={Landmark}
         action={
           <a href="#novo-recurso" className="inline-flex h-10 items-center gap-2 rounded-md bg-sme-blue px-3 text-sm font-semibold text-white hover:bg-sme-navy">
@@ -46,14 +46,14 @@ export default async function ResourcesPage() {
         ))}
       </nav>
       <section id="novo-recurso">
-        <ResourceForm />
+        <ResourceForm schools={schools} />
       </section>
       <FinancialControlPanel control={financialControl} />
       <ResourcesOverview resources={resources} />
       <ExportButtons
         filename="recursos-gppe"
         rows={resources.map((item) => ({
-          Codigo: item.id,
+          Código: item.id,
           Programa: item.program,
           Unidade: item.school,
           Tipo: item.category ?? "",
