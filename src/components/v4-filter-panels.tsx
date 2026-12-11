@@ -78,7 +78,13 @@ export function SchoolUnitsExplorer({ rows }: { rows: SchoolUnit[] }) {
 
 export function CouncilsExplorer({ rows }: { rows: Council[] }) {
   const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]>("todos");
-  const filtered = useMemo(() => rows.filter((row) => status === "todos" || row.status === status), [rows, status]);
+  const filtered = useMemo(
+    () =>
+      rows
+        .filter((row) => status === "todos" || row.status === status)
+        .sort((a, b) => a.school.localeCompare(b.school, "pt-BR")),
+    [rows, status]
+  );
   const counts = STATUS_OPTIONS.filter((item) => item !== "todos").map((item) => ({
     status: item,
     count: rows.filter((row) => row.status === item).length
@@ -88,9 +94,9 @@ export function CouncilsExplorer({ rows }: { rows: Council[] }) {
     <section className="space-y-4">
       <div className="grid gap-3 md:grid-cols-4">
         {counts.map((item) => (
-          <article key={item.status} className="rounded-2xl border border-sme-line bg-white p-4 shadow-soft-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-sme-muted">{STATUS_LABELS[item.status]}</p>
-            <p className="mt-2 text-3xl font-black text-sme-navy">{item.count}</p>
+          <article key={item.status} className={`rounded-2xl border bg-white p-4 shadow-soft-sm ${item.status === "vencido" ? "border-2 border-sme-red" : "border-sme-line"}`}>
+            <p className={`text-xs font-bold uppercase tracking-wide ${item.status === "vencido" ? "text-sme-red" : "text-sme-muted"}`}>{STATUS_LABELS[item.status]}</p>
+            <p className={`mt-2 text-3xl font-black ${item.status === "vencido" ? "text-sme-red" : "text-sme-navy"}`}>{item.count}</p>
           </article>
         ))}
       </div>
@@ -102,10 +108,10 @@ export function CouncilsExplorer({ rows }: { rows: Council[] }) {
       <DataTable
         rows={filtered}
         emptyDescription="Nenhum conselho encontrado para o status selecionado."
-        rowClassName={(row) => daysUntil(row.mandateEnd) < 0 ? "border-l-4 border-l-sme-red" : undefined}
+        rowClassName={(row) => daysUntil(row.mandateEnd) < 0 ? "border-l-4 border-l-sme-red bg-red-50" : undefined}
         columns={[
           { key: "id", header: "Código", render: (row) => row.id },
-          { key: "school", header: "Unidade", render: (row) => row.school },
+          { key: "school", header: "Unidade", render: (row) => <span className={daysUntil(row.mandateEnd) < 0 ? "font-bold text-sme-red" : undefined}>{row.school}</span> },
           { key: "president", header: "Presidência", render: (row) => row.president },
           { key: "members", header: "Membros", render: (row) => row.members },
           { key: "mandateEnd", header: "Fim do mandato", render: (row) => <DeadlineBadge date={row.mandateEnd} /> },
