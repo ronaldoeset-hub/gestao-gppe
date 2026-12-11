@@ -11,6 +11,10 @@ const roleLabels: Record<string, string> = {
   admin_sme: "Admin SME",
   tecnico_gppe: "Técnico GPPE",
   gestor_escolar: "Gestor Escolar",
+  professor: "Professor",
+  monitor: "Monitor",
+  secretario_escolar: "Secretário Escolar",
+  coordenador_pedagogico: "Coordenador Pedagógico",
   conselho_escolar: "Conselho Escolar",
   funcionario_escola: "Funcionário"
 };
@@ -47,7 +51,23 @@ function ActionButton({
   );
 }
 
-export function UserManagementTable({ profiles, mode }: { profiles: ProfileRecord[]; mode: Mode }) {
+const unitRoles = new Set(["gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola", "conselho_escolar"]);
+
+export function UserManagementTable({
+  profiles,
+  mode,
+  currentRole,
+  currentUserId
+}: {
+  profiles: ProfileRecord[];
+  mode: Mode;
+  /** Papel de quem está logado: admin aprova todos; técnico só usuário de escola. */
+  currentRole?: string | null;
+  currentUserId?: string | null;
+}) {
+  const isAdmin = currentRole === "admin_sme";
+  const canManage = (profile: ProfileRecord) =>
+    isAdmin || (currentRole === "tecnico_gppe" && unitRoles.has(profile.role) && profile.id !== currentUserId);
   if (profiles.length === 0) return null;
 
   return (
@@ -74,6 +94,9 @@ export function UserManagementTable({ profiles, mode }: { profiles: ProfileRecor
                 {new Date(profile.createdAt).toLocaleDateString("pt-BR")}
               </td>
               <td className="px-4 py-3">
+                {!canManage(profile) ? (
+                  <span className="text-xs text-sme-muted">Somente administrador</span>
+                ) : (
                 <div className="flex gap-2">
                   {mode === "pending" && (
                     <ActionButton
@@ -107,6 +130,7 @@ export function UserManagementTable({ profiles, mode }: { profiles: ProfileRecor
                     />
                   )}
                 </div>
+                )}
               </td>
             </tr>
           ))}
