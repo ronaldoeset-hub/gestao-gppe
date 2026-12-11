@@ -17,7 +17,7 @@ export default function CadastroPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [schoolName, setSchoolName] = useState("");
-  const [profileType, setProfileType] = useState<"gestor_escolar" | "professor" | "monitor" | "secretario_escolar" | "coordenador_pedagogico" | "funcionario_escola" | "conselho_escolar">("gestor_escolar");
+  const [profileType, setProfileType] = useState<"gestor_escolar" | "professor" | "monitor" | "secretario_escolar" | "coordenador_pedagogico" | "funcionario_escola" | "conselho_escolar" | "tecnico_gppe">("gestor_escolar");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -28,9 +28,11 @@ export default function CadastroPage() {
     setIsSubmitting(true);
     setMessage("Enviando cadastro para analise...");
     try {
-      // Cadastro público é só de unidade. Técnico GPPE nasce por promoção do administrador.
+      // Técnico da SME/GPPE pode se cadastrar, mas nasce pendente:
+      // o acesso só vale após aprovação do administrador SME.
       const requestedRole = profileType;
-      const selectedSchool = schoolName;
+      const isTecnico = profileType === "tecnico_gppe";
+      const selectedSchool = isTecnico ? "" : schoolName;
       const supabase = createClient();
       const { error } = await supabase.auth.signUp({
         email: email.trim(),
@@ -40,7 +42,7 @@ export default function CadastroPage() {
             full_name: fullName.trim(),
             phone: phone.trim(),
             role: requestedRole,
-            account_kind: "unidade",
+            account_kind: isTecnico ? "sme_gppe" : "unidade",
             selected_school_name: selectedSchool,
             access_status: "pendente"
           },
@@ -165,12 +167,12 @@ export default function CadastroPage() {
 
                   <div>
                     <label className="block text-sm font-semibold text-sme-ink" htmlFor="profileType">
-                      Função na unidade
+                      Função
                     </label>
                     <select
                       id="profileType"
                       value={profileType}
-                      onChange={(event) => setProfileType(event.target.value as "gestor_escolar" | "professor" | "monitor" | "secretario_escolar" | "coordenador_pedagogico" | "funcionario_escola" | "conselho_escolar")}
+                      onChange={(event) => setProfileType(event.target.value as "gestor_escolar" | "professor" | "monitor" | "secretario_escolar" | "coordenador_pedagogico" | "funcionario_escola" | "conselho_escolar" | "tecnico_gppe")}
                       className="mt-1.5 h-11 w-full rounded-xl border border-sme-line px-3 text-sme-ink outline-none focus:border-sme-blue focus:ring-2 focus:ring-sme-yellow/30 transition"
                     >
                       <option value="gestor_escolar">Gestor Escolar</option>
@@ -180,9 +182,15 @@ export default function CadastroPage() {
                       <option value="coordenador_pedagogico">Coordenador Pedagógico</option>
                       <option value="funcionario_escola">Funcionário Escolar</option>
                       <option value="conselho_escolar">Conselho Escolar</option>
+                      <option value="tecnico_gppe">Técnico da SME/GPPE</option>
                     </select>
                   </div>
 
+                  {profileType === "tecnico_gppe" ? (
+                    <p className="rounded-xl border border-sme-yellow bg-sme-yellow/20 px-3 py-2.5 text-sm font-medium text-sme-navy">
+                      Cadastro de técnico da SME/GPPE: sem vínculo com unidade. O acesso fica pendente até a aprovação do administrador da SME.
+                    </p>
+                  ) : (
                   <div>
                     <label className="block text-sm font-semibold text-sme-ink" htmlFor="schoolName">
                       Unidade de ensino
@@ -208,6 +216,7 @@ export default function CadastroPage() {
                       O acesso ficará limitado a esta unidade. Alterações somente pelo administrador.
                     </p>
                   </div>
+                  )}
 
               <InstitutionalNotice compact />
 
