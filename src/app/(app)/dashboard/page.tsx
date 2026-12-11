@@ -6,7 +6,9 @@ import { EduConectaCards } from "@/components/educonecta-cards";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 import { MockChart } from "@/components/mock-chart";
 import { modules } from "@/data/educonecta";
-import { getAccountabilities, getCouncils, getDocuments, getSchoolUnits } from "@/lib/supabase/queries";
+import { getAccountabilities, getCouncils, getDocuments, getFinancialBalancesSummary, getSchoolUnits } from "@/lib/supabase/queries";
+import { councilCounts, daysUntilDate } from "@/lib/council-status";
+import { formatDate } from "@/lib/utils";
 import { getDashboardSummary } from "@/lib/supabase/queries/schools";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 
@@ -21,50 +23,64 @@ function formatBRL(value: number) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(value);
 }
 
-function daysUntil(value?: string) {
-  if (!value) return null;
-  const today = new Date();
-  const target = new Date(value);
-  return Math.ceil((target.getTime() - today.getTime()) / 86400000);
-}
+const STATUS_LABELS: Record<string, string> = {
+  regular: "Regular",
+  atencao: "Atenção",
+  pendente: "Pendente",
+  vencido: "Vencido"
+};
 
 export default async function DashboardPage() {
-  const [summary, units, councils, accountabilities, documents] = await Promise.all([
+  const exerciseYear = new Date().getFullYear();
+  const [summary, units, councils, accountabilities, documents, financial] = await Promise.all([
     getDashboardSummary(),
     getSchoolUnits(),
     getCouncils(),
     getAccountabilities(),
-    getDocuments()
+    getDocuments(),
+    getFinancialBalancesSummary(exerciseYear)
   ]);
+  // Conselhos e financeiro vêm dos dados reais; a view antiga
+  // (v_dashboard_sme) não enxerga financial_unit_balances e zerava os cards.
+  const counts = councilCounts(councils);
+  const totalUnidades = units.length || summary?.totalUnidades || 0;
+  const totalRecebido = financial.totalRecebido || summary?.totalRecebido || 0;
+  const totalExecutado = financial.totalExecutado || summary?.totalExecutado || 0;
+  const saldoDisponivel = financial.saldoDisponivel || summary?.saldoDisponivel || 0;
+  const prestacoesPendentes =
+    accountabilities.filter((item) => item.status === "pendente" || item.status === "vencido").length ||
+    summary?.prestacoesPendentes ||
+    0;
   const isMock = !isSupabaseEnabled();
 
   const financialSummary = [
-    { label: "Recursos recebidos", value: summary?.totalRecebido ?? 0 },
-    { label: "Recursos executados", value: summary?.totalExecutado ?? 0 },
-    { label: "Saldo disponivel", value: summary?.saldoDisponivel ?? 0 }
+    { label: "Recursos recebidos", value: totalRecebido },
+    { label: "Recursos executados", value: totalExecutado },
+    { label: "Saldo disponível", value: saldoDisponivel }
   ];
 
+  // Rosca soma as unidades: regulares + atenção + vencidos + sem conselho.
   const fndeSummary = [
-    { label: "Total unidades", value: summary?.totalUnidades ?? 0 },
-    { label: "Conselhos vencidos", value: summary?.conselhosVencidos ?? 0 },
-    { label: "Vencendo 90 dias", value: summary?.conselhosVencendo90d ?? 0 },
-    { label: "Prest. pendentes", value: summary?.prestacoesPendentes ?? 0 }
+    { label: "Conselhos regulares", value: counts.regulares },
+    { label: "Vencendo em 90 dias", value: counts.vencendo90d },
+    { label: "Conselhos vencidos", value: counts.vencidos },
+    { label: "Sem conselho", value: Math.max(totalUnidades - counts.total, 0) }
   ];
 
   const dashboardCards = [
-    { label: "Total unidades", value: String(summary?.totalUnidades ?? 55), detail: "Rede municipal", tone: "blue" as const },
-    { label: "Conselhos vencidos", value: String(summary?.conselhosVencidos ?? 0), detail: "Exigem ação imediata", tone: "red" as const },
-    { label: "Vencendo em 90 dias", value: String(summary?.conselhosVencendo90d ?? 0), detail: "Próximos 90 dias", tone: "yellow" as const },
-    { label: "Prestações pendentes", value: String(summary?.prestacoesPendentes ?? 0), detail: "Aguardando envio", tone: "red" as const },
-    { label: "Total recebido", value: formatBRL(summary?.totalRecebido ?? 0), detail: "Exercício 2026", tone: "green" as const },
-    { label: "Saldo disponível", value: formatBRL(summary?.saldoDisponivel ?? 0), detail: "A executar", tone: "yellow" as const }
+    { label: "Total unidades", value: String(totalUnidades), detail: "Rede municipal", tone: "blue" as const },
+    { label: "Conselhos vencidos", value: String(counts.vencidos), detail: "Exigem ação imediata", tone: "red" as const },
+    { label: "Vencendo em 90 dias", value: String(counts.vencendo90d), detail: "Próximos 90 dias", tone: "yellow" as const },
+    { label: "Prestações pendentes", value: String(prestacoesPendentes), detail: "Aguardando envio", tone: "red" as const },
+    { label: "Total recebido", value: formatBRL(totalRecebido), detail: `Exercício ${exerciseYear}`, tone: "green" as const },
+    { label: "Saldo disponível", value: formatBRL(saldoDisponivel), detail: "A executar", tone: "yellow" as const }
   ];
 
   const criticalUnits = units
     .map((unit) => {
       const unitCouncils = councils.filter((item) => item.school === unit.name);
       const currentCouncil = unitCouncils[0];
-      const councilDays = daysUntil(currentCouncil?.mandateEnd);
+      const councilDays = daysUntilDate(currentCouncil?.mandateEnd);
       const hasAccountability = accountabilities.some((item) => item.school === unit.name);
       const hasDocument = documents.some((item) => item.school === unit.name);
       const score =
@@ -78,7 +94,7 @@ export default async function DashboardPage() {
         !unitCouncils.length ? "Sem conselho" : null,
         councilDays !== null && councilDays < 0 ? "Mandato vencido" : null,
         councilDays !== null && councilDays >= 0 && councilDays <= 30 ? "Mandato vence em 30 dias" : null,
-        !hasAccountability ? "Sem prestacao" : null,
+        !hasAccountability ? "Sem prestação" : null,
         !hasDocument ? "Sem documentos" : null
       ].filter((reason): reason is string => Boolean(reason));
 
@@ -102,7 +118,7 @@ export default async function DashboardPage() {
               Painel de Controle
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-sme-muted">
-              Escolas, conselhos, recursos, documentos, prazos e relatórios em uma plataforma moderna e independente.
+              Escolas, conselhos, recursos, documentos, prazos e relatórios na rede municipal de ensino.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -145,11 +161,11 @@ export default async function DashboardPage() {
       <section className="rounded-2xl border border-sme-line bg-white p-5 shadow-soft-sm">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="font-display font-bold text-sme-navy">Requer atencao agora</h2>
-            <p className="mt-1 text-sm text-sme-muted">Tres unidades com maior prioridade operacional a partir de dados, prazos e documentos.</p>
+            <h2 className="font-display font-bold text-sme-navy">Requer atenção agora</h2>
+            <p className="mt-1 text-sm text-sme-muted">Três unidades com maior prioridade operacional a partir de dados, prazos e documentos.</p>
           </div>
           <Link href="/diagnostico-dados" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-sme-blue px-4 text-sm font-semibold text-white hover:bg-sme-navy">
-            Ver diagnostico
+            Ver diagnóstico
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -160,7 +176,7 @@ export default async function DashboardPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-black text-sme-ink">{unit.name}</p>
-                    <p className="mt-1 text-sm text-sme-muted">{unit.type} - {unit.district || "Bairro nao informado"}</p>
+                    <p className="mt-1 text-sm text-sme-muted">{unit.type} - {unit.district || "Bairro não informado"}</p>
                   </div>
                   <span className="rounded-full bg-sme-red px-2 py-1 text-xs font-black text-white">{score}</span>
                 </div>
@@ -175,7 +191,7 @@ export default async function DashboardPage() {
             ))
           ) : (
             <div className="rounded-xl border border-sme-line bg-sme-surface p-4 text-sm text-sme-muted lg:col-span-3">
-              Nenhuma prioridade critica encontrada com os dados atuais.
+              Nenhuma prioridade crítica encontrada com os dados atuais.
             </div>
           )}
         </div>
@@ -183,24 +199,38 @@ export default async function DashboardPage() {
 
       <section className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
         <MockChart title="Resumo financeiro" values={financialSummary} />
-        <MockChart title="Resumo FNDE/PDDE" type="donut" values={fndeSummary} />
+        <MockChart title="Resumo FNDE/PDDE" type="donut" values={fndeSummary} centerValue={totalUnidades} />
       </section>
 
       <section className="grid gap-4 xl:grid-cols-3">
         <Panel title="Conselhos escolares" href="/conselhos">
-          {modules.conselhos.rows.map((row) => (
-            <Line key={String(row.Escola)} label={String(row.Escola)} value={String(row.Status)} />
-          ))}
+          {[...councils]
+            .sort((a, b) => a.mandateEnd.localeCompare(b.mandateEnd))
+            .slice(0, 4)
+            .map((council) => (
+              <Line
+                key={council.id}
+                label={council.school}
+                value={`${STATUS_LABELS[council.status]} · ${formatDate(council.mandateEnd)}`}
+              />
+            ))}
         </Panel>
         <Panel title="Central de prazos" href="/central-prazos">
-          {modules["central-prazos"].rows.map((row) => (
-            <Line
-              key={String(row.Objeto)}
-              label={String(row.Objeto)}
-              value={String(row.Status)}
-              icon={<CalendarClock className="h-4 w-4 text-sme-gold" />}
-            />
-          ))}
+          {councils
+            .filter((council) => council.status === "vencido" || council.status === "atencao")
+            .sort((a, b) => a.mandateEnd.localeCompare(b.mandateEnd))
+            .slice(0, 4)
+            .map((council) => {
+              const days = daysUntilDate(council.mandateEnd) ?? 0;
+              return (
+                <Line
+                  key={council.id}
+                  label={council.school}
+                  value={days < 0 ? `Vencido há ${Math.abs(days)}d` : `Vence em ${days}d`}
+                  icon={<CalendarClock className="h-4 w-4 text-sme-gold" />}
+                />
+              );
+            })}
         </Panel>
         <Panel title="Mural e comunicados" href="/mural">
           {modules.mural.rows.map((row) => (
