@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FileBarChart } from "lucide-react";
 import { ExportButtons } from "@/components/export-buttons";
 import { ModuleHeader } from "@/components/module-header";
-import { getAccountabilities, getCouncils, getFinancialControl, getFinancialUnitBalanceRows, getResources, getSchoolUnits } from "@/lib/supabase/queries";
+import { getAccountabilities, getCouncils, getFinancialControl, getFinancialUnitBalanceRows, getReceivables, getResources, getSchoolUnits } from "@/lib/supabase/queries";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export const revalidate = 60;
@@ -29,23 +29,32 @@ function ReportCard({ title, description, filename, rows }: { title: string; des
   );
 }
 
-function FinancialResourcesCard({ unitBalances, resourceRows }: { unitBalances: Awaited<ReturnType<typeof getFinancialUnitBalanceRows>>; resourceRows: ExportRow[] }) {
+function FinancialResourcesCard({ unitBalances, receivables, resourceRows }: { unitBalances: Awaited<ReturnType<typeof getFinancialUnitBalanceRows>>; receivables: Awaited<ReturnType<typeof getReceivables>>; resourceRows: ExportRow[] }) {
   const groups = new Map<string, typeof unitBalances>();
   for (const item of unitBalances) {
     const list = groups.get(item.school) ?? [];
     list.push(item);
     groups.set(item.school, list);
   }
+  const receivableBySchool = new Map<string, typeof receivables>();
+  for (const item of receivables) {
+    const list = receivableBySchool.get(item.school) ?? [];
+    list.push(item);
+    receivableBySchool.set(item.school, list);
+  }
   const schools = [...groups.entries()]
     .map(([school, rows]) => ({
       school,
       rows: [...rows].sort((a, b) => a.program.localeCompare(b.program, "pt-BR") || a.resourceType.localeCompare(b.resourceType, "pt-BR")),
       totalCreditado: rows.reduce((sum, r) => sum + r.creditedAmount, 0),
-      totalFinal: rows.reduce((sum, r) => sum + r.finalBalance, 0)
+      totalFinal: rows.reduce((sum, r) => sum + r.finalBalance, 0),
+      aReceber: (receivableBySchool.get(school) ?? []).reduce((sum, r) => sum + r.amountDue, 0),
+      receivableItems: receivableBySchool.get(school) ?? []
     }))
     .sort((a, b) => a.school.localeCompare(b.school, "pt-BR"));
   const totalCreditado = schools.reduce((sum, s) => sum + s.totalCreditado, 0);
   const totalFinal = schools.reduce((sum, s) => sum + s.totalFinal, 0);
+  const totalAReceber = schools.reduce((sum, s) => sum + s.aReceber, 0);
 
   return (
     <section className="rounded-2xl border border-sme-line bg-white p-5 shadow-soft-sm">
@@ -57,6 +66,7 @@ function FinancialResourcesCard({ unitBalances, resourceRows }: { unitBalances: 
           </p>
           <p className="mt-3 text-xs font-bold uppercase tracking-wide text-sme-muted">
             {unitBalances.length} registros · {schools.length} unidades · Total creditado {formatCurrency(totalCreditado)} · Saldo final {formatCurrency(totalFinal)}
+            {totalAReceber > 0 ? ` · A receber ${formatCurrency(totalAReceber)}` : ""}
           </p>
         </div>
         <ExportButtons filename="relatorio-recursos-financeiros" rows={resourceRows} />
@@ -74,6 +84,11 @@ function FinancialResourcesCard({ unitBalances, resourceRows }: { unitBalances: 
                   <span className={`rounded-full px-2.5 py-1 ${group.totalFinal > 0 ? "bg-emerald-100 text-emerald-900" : "bg-sme-line text-sme-muted"}`}>
                     Saldo {formatCurrency(group.totalFinal)}
                   </span>
+                  {group.aReceber > 0 && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-900 ring-1 ring-amber-300">
+                      A receber {formatCurrency(group.aReceber)}
+                    </span>
+                  )}
                 </span>
               </summary>
               <div className="overflow-x-auto border-t border-sme-line bg-white px-2 pb-2 pt-1">
@@ -110,6 +125,21 @@ function FinancialResourcesCard({ unitBalances, resourceRows }: { unitBalances: 
                   </tbody>
                 </table>
               </div>
+              {group.receivableItems.length > 0 && (
+                <div className="border-t border-sme-line bg-amber-50/60 px-4 py-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-amber-800">A receber — aguardando repasse</p>
+                  <ul className="mt-2 space-y-1">
+                    {group.receivableItems.map((item) => (
+                      <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <span className="font-semibold text-sme-navy">
+                          {item.program} <span className="font-normal text-sme-muted">({item.exerciseYear} · {item.source})</span>
+                        </span>
+                        <span className="font-bold tabular-nums text-amber-800">{formatCurrency(item.amountDue)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </details>
           ))
         ) : (
@@ -121,13 +151,14 @@ function FinancialResourcesCard({ unitBalances, resourceRows }: { unitBalances: 
 }
 
 export default async function RelatoriosPage() {
-  const [units, councils, resources, accountabilities, financialControl, unitBalances] = await Promise.all([
+  const [units, councils, resources, accountabilities, financialControl, unitBalances, receivables] = await Promise.all([
     getSchoolUnits(),
     getCouncils(),
     getResources(),
     getAccountabilities(),
     getFinancialControl(),
-    getFinancialUnitBalanceRows()
+    getFinancialUnitBalanceRows(),
+    getReceivables()
   ]);
 
   const councilRows = councils.map((item) => ({
@@ -158,7 +189,6 @@ export default async function RelatoriosPage() {
       Saldo: formatCurrency(item.currentBalance),
       Status: item.status
     })),
-    // Controle Financeiro real: 240 linhas de saldos por unidade/programa (PDDE Info 2026).
     ...unitBalances.map((item) => ({
       Codigo: item.id,
       Exercicio: item.exerciseYear,
@@ -213,7 +243,7 @@ export default async function RelatoriosPage() {
 
       <div className="grid gap-4">
         <ReportCard title="Conselhos" description="Status, presidência, mandato e unidade vinculada." filename="relatorio-conselhos" rows={councilRows} />
-        <FinancialResourcesCard unitBalances={unitBalances} resourceRows={resourceRows} />
+        <FinancialResourcesCard unitBalances={unitBalances} receivables={receivables} resourceRows={resourceRows} />
         <ReportCard title="Prestação de contas" description="Unidade, referência, prazo e status da prestação." filename="relatorio-prestacao-contas" rows={accountabilityRows} />
         <ReportCard title="Regularidade" description="Visão consolidada por unidade, tipo, conselho e pendências." filename="relatorio-regularidade" rows={regularityRows} />
       </div>
