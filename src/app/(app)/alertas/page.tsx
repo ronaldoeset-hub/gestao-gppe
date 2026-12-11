@@ -3,7 +3,7 @@ import { AlertTriangle, Bell, CheckCircle2, Clock, TriangleAlert } from "lucide-
 import { AlertForm } from "@/components/linked-record-forms";
 import { ModuleHeader } from "@/components/module-header";
 import { StatCard } from "@/components/stat-card";
-import { getAlerts } from "@/lib/supabase/queries";
+import { getAlerts, getSchoolUnitOptions } from "@/lib/supabase/queries";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ const SEV = {
 };
 
 export default async function AlertsPage() {
-  const alerts = await getAlerts();
+  const [alerts, schools] = await Promise.all([getAlerts(), getSchoolUnitOptions()]);
 
   const alta = alerts.filter((a) => a.severity === "alta");
   const media = alerts.filter((a) => a.severity === "media");
@@ -47,7 +47,7 @@ export default async function AlertsPage() {
 
       <section id="novo-alerta" className="rounded-2xl border border-sme-line bg-white p-5 shadow-soft-sm">
         <h2 className="font-display mb-4 font-bold text-sme-navy">Registrar novo alerta</h2>
-        <AlertForm />
+        <AlertForm schools={schools} />
       </section>
 
       {alerts.length === 0 && (
