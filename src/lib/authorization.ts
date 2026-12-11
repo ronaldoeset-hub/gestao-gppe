@@ -9,7 +9,11 @@ import type { UserRole } from "@/lib/types";
  *   const { supabase, user, profile } = auth;
  */
 
-export const STAFF_ROLES: ReadonlySet<UserRole> = new Set(["admin_sme", "tecnico_gppe"]);
+export const STAFF_ROLES: readonly UserRole[] = ["admin_sme", "tecnico_gppe"];
+
+export function isStaffRole(role: UserRole | null | undefined): boolean {
+  return role === "admin_sme" || role === "tecnico_gppe";
+}
 
 export type AuthorizedProfile = {
   id: string;
@@ -78,7 +82,7 @@ async function loadApprovedProfile(): Promise<AuthorizationResult> {
     supabase,
     user: { id: user.id, email: user.email },
     profile: authorized,
-    isStaff: STAFF_ROLES.has(authorized.role),
+    isStaff: isStaffRole(authorized.role),
     isAdmin: authorized.role === "admin_sme"
   };
 }
