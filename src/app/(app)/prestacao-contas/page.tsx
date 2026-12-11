@@ -4,7 +4,7 @@ import { ExportButtons } from "@/components/export-buttons";
 import { AccountabilityForm } from "@/components/linked-record-forms";
 import { ModuleHeader } from "@/components/module-header";
 import { AccountabilityExplorer } from "@/components/v4-filter-panels";
-import { getAccountabilities, getFinancialControl } from "@/lib/supabase/queries";
+import { getAccountabilities, getFinancialControl, getSchoolUnitOptions } from "@/lib/supabase/queries";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export const revalidate = 60;
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AccountabilityPage() {
-  const [accountabilities, financialControl] = await Promise.all([getAccountabilities(), getFinancialControl()]);
+  const [accountabilities, financialControl, schools] = await Promise.all([getAccountabilities(), getFinancialControl(), getSchoolUnitOptions()]);
 
   return (
     <div className="space-y-6">
@@ -31,7 +31,7 @@ export default async function AccountabilityPage() {
         }
       />
       <section id="nova-prestacao">
-        <AccountabilityForm />
+        <AccountabilityForm schools={schools} />
       </section>
       <section className="rounded-md border border-sme-line bg-white p-5 shadow-soft-sm">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
@@ -62,7 +62,7 @@ export default async function AccountabilityPage() {
         rows={accountabilities.map((item) => ({
           Protocolo: item.id,
           Unidade: item.school,
-          Referencia: item.reference,
+          Referência: item.reference,
           Prazo: formatDate(item.dueDate),
           Envio: item.submittedAt ? formatDate(item.submittedAt) : "Aguardando",
           Status: item.status
