@@ -16,7 +16,7 @@ const GRUPOS = [
     cor: "border-sme-blue/20 bg-sme-blue-soft",
     icone: Landmark,
     itens: [
-      { href: "/recursos", label: "Recursos PDDE", desc: "Transferências, saldos e execução por programa e unidade." },
+      { href: "/controle-financeiro", label: "Recursos PDDE", desc: "Transferências, saldos e execução por programa e unidade." },
       { href: "/prestacao-contas", label: "Prestação de Contas", desc: "Prazos, protocolos, análise e status por unidade." },
       { href: "/transparencia", label: "Transparência", desc: "Consolidação e exportação de dados financeiros." },
       { href: "/ranking-saldos", label: "Ranking de Saldos", desc: "Unidades com maiores saldos parados no exercício." }
