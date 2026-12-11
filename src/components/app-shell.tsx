@@ -22,11 +22,15 @@ const ROLE_LABELS: Record<UserRole, string> = {
   admin_sme: "Administrador SME",
   tecnico_gppe: "Técnico GPPE",
   gestor_escolar: "Gestor Escolar",
+  professor: "Professor",
+  monitor: "Monitor",
+  secretario_escolar: "Secretário Escolar",
+  coordenador_pedagogico: "Coordenador Pedagógico",
   funcionario_escola: "Funcionário Escolar",
   conselho_escolar: "Conselho Escolar"
 };
 
-const LIMITED_ROLES: UserRole[] = ["gestor_escolar", "funcionario_escola", "conselho_escolar"];
+const LIMITED_ROLES: UserRole[] = ["gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola", "conselho_escolar"];
 
 const topLinks = [
   { href: "/dashboard", label: "Início", description: "Visão geral da gestão educacional da rede." },
