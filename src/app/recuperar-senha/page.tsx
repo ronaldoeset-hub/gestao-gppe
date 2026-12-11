@@ -248,7 +248,7 @@ export default function RecoverPasswordPage() {
               <p className="mt-1 text-sm text-slate-600">
                 Enviamos 6 números para <strong>{email.trim().toLowerCase()}</strong>. Pode colar o código completo.
               </p>
-              <div className="mt-6 flex justify-between gap-2" role="group" aria-label="Código de 6 dígitos">
+              <div className="mt-6 flex justify-center gap-2" role="group" aria-label="Código de 6 dígitos">
                 {digits.map((digit, index) => (
                   <input
                     key={index}
@@ -263,7 +263,7 @@ export default function RecoverPasswordPage() {
                     disabled={isVerifying}
                     onChange={(event) => handleDigitChange(index, event.target.value)}
                     onKeyDown={(event) => handleDigitKeyDown(index, event)}
-                    className="h-14 w-full min-w-0 rounded-md border border-slate-300 text-center text-2xl font-bold text-sme-ink outline-none focus:border-sme-blue focus:ring-2 focus:ring-sme-yellow disabled:opacity-60"
+                    className="h-12 w-12 shrink-0 rounded-md border border-slate-300 text-center text-xl font-bold text-sme-ink outline-none focus:border-sme-blue focus:ring-2 focus:ring-sme-yellow disabled:opacity-60"
                   />
                 ))}
               </div>
