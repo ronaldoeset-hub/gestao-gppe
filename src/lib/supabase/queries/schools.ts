@@ -180,7 +180,7 @@ export async function getRankingSaldosParados() {
             ? Math.round((row.total_executado / row.total_recebido) * 1000) / 10
             : 0
       }))
-      .sort((a, b) => b.saldo_total_parado - a.saldo_total_parado);
+      .sort((a, b) => b.saldo_total_parado - a.saldo_total_parado || a.escola.localeCompare(b.escola, "pt-BR"));
   } catch {
     return [];
   }
