@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-export default async function CouncilsPage() {
+export default async function CouncilsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const { status: initialStatus } = await searchParams;
   const [councils, schools] = await Promise.all([getCouncils(), getSchoolUnitOptions()]);
 
   return (
@@ -49,7 +50,7 @@ export default async function CouncilsPage() {
           Status: item.status
         }))}
       />
-      <CouncilsExplorer rows={councils} />
+      <CouncilsExplorer rows={councils} initialStatus={initialStatus ?? "todos"} />
     </div>
   );
 }
