@@ -102,6 +102,9 @@ export async function getRankingSaldosParados() {
   try {
     const supabase = await createClient();
     const ano = new Date().getFullYear();
+    const { data: unidades } = await supabase
+      .from("school_units")
+      .select("id,name,type");
     const { data, error } = await supabase
       .from("financial_unit_balances")
       .select(
@@ -125,6 +128,22 @@ export async function getRankingSaldosParados() {
         ultima_liberacao: string | null;
       }
     >();
+
+    for (const u of (unidades ?? []) as Array<Record<string, unknown>>) {
+      const id = String(u.id ?? "");
+      if (!id) continue;
+      porUnidade.set(id, {
+        school_unit_id: id,
+        escola: String(u.name ?? "Unidade"),
+        tipo: schoolUnitTypeLabel(String(u.name ?? ""), String(u.type ?? "")),
+        saldo_total_parado: 0,
+        total_recebido: 0,
+        total_executado: 0,
+        percentual_execucao: 0,
+        num_alocacoes: 0,
+        ultima_liberacao: null
+      });
+    }
 
     for (const row of data as Array<Record<string, unknown>>) {
       const unidade = row.school_units as { name?: string; type?: string } | null;
@@ -161,7 +180,6 @@ export async function getRankingSaldosParados() {
             ? Math.round((row.total_executado / row.total_recebido) * 1000) / 10
             : 0
       }))
-      .filter((row) => row.saldo_total_parado > 0)
       .sort((a, b) => b.saldo_total_parado - a.saldo_total_parado);
   } catch {
     return [];
