@@ -5,6 +5,7 @@ import { KeyRound, Save } from "lucide-react";
 import { updateOwnPassword, updateOwnProfile } from "@/lib/actions/profiles";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
+import { PasswordInput } from "@/components/password-input";
 
 type SelfProfileFormProps = {
   fullName: string;
@@ -81,23 +82,27 @@ export function SelfProfileForm({ fullName, phone, email }: SelfProfileFormProps
         <div className="mt-4 space-y-4">
           <label className="block text-sm font-semibold text-sme-ink">
             Nova senha
-            <input
-              name="password"
-              type="password"
-              minLength={8}
-              required
-              className="mt-2 h-11 w-full rounded-md border border-sme-line px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
-            />
+            <span className="mt-2 flex items-center gap-2 rounded-md border border-sme-line px-3 focus-within:ring-2 focus-within:ring-sme-yellow">
+              <PasswordInput
+                name="password"
+                minLength={8}
+                required
+                autoComplete="new-password"
+                className="h-11 w-full border-0 bg-transparent outline-none"
+              />
+            </span>
           </label>
           <label className="block text-sm font-semibold text-sme-ink">
             Confirmar nova senha
-            <input
-              name="password_confirmation"
-              type="password"
-              minLength={8}
-              required
-              className="mt-2 h-11 w-full rounded-md border border-sme-line px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
-            />
+            <span className="mt-2 flex items-center gap-2 rounded-md border border-sme-line px-3 focus-within:ring-2 focus-within:ring-sme-yellow">
+              <PasswordInput
+                name="password_confirmation"
+                minLength={8}
+                required
+                autoComplete="new-password"
+                className="h-11 w-full border-0 bg-transparent outline-none"
+              />
+            </span>
           </label>
         </div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
