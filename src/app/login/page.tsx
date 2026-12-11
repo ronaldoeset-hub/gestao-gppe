@@ -14,7 +14,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const [isRecovering, setIsRecovering] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function loginErrorMessage(errorMessage: string) {
@@ -52,30 +51,6 @@ export default function LoginPage() {
     }
   }
 
-  async function handlePasswordRecovery() {
-    if (!email) {
-      setMessage("Informe seu e-mail para receber o link de recuperação de senha.");
-      return;
-    }
-    setIsRecovering(true);
-    setMessage("Enviando link de recuperação...");
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/nova-senha`
-      });
-      if (error) {
-        setMessage(`Não foi possível enviar o link: ${error.message}`);
-        setIsRecovering(false);
-        return;
-      }
-      setMessage("Enviamos um link de recuperação para o seu e-mail.");
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido na recuperação.";
-      setMessage(`Não foi possível conectar ao sistema: ${errorMessage}`);
-    }
-    setIsRecovering(false);
-  }
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[1fr_1fr]">
@@ -176,14 +151,12 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-3 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={handlePasswordRecovery}
-                disabled={isRecovering}
-                className="h-10 w-full rounded-xl border border-sme-line px-4 text-sm font-semibold text-sme-blue transition hover:bg-sme-blue-soft focus:outline-none focus:ring-2 focus:ring-sme-yellow focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              <Link
+                href={email.trim() ? `/recuperar-senha?email=${encodeURIComponent(email.trim())}` : "/recuperar-senha"}
+                className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-sme-line px-4 text-sm font-semibold text-sme-blue transition hover:bg-sme-blue-soft focus:outline-none focus:ring-2 focus:ring-sme-yellow focus:ring-offset-2"
               >
-                {isRecovering ? "Enviando link..." : "Esqueci minha senha"}
-              </button>
+                Esqueci minha senha
+              </Link>
               <Link
                 href="/cadastro"
                 className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-sme-line bg-sme-surface px-4 text-sm font-semibold text-sme-ink transition hover:bg-sme-blue-soft focus:outline-none focus:ring-2 focus:ring-sme-yellow focus:ring-offset-2"
@@ -197,7 +170,7 @@ export default function LoginPage() {
               <div className="mt-4">
                 <FormMessage
                   tone={
-                    message.startsWith("Enviamos")
+                    message.startsWith("Senha")
                       ? "success"
                       : message.includes("...")
                         ? "neutral"
