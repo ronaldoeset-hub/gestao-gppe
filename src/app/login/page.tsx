@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Lock, Mail } from "lucide-react";
+import { InstallAppButton } from "@/components/install-app-button";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 import { FormMessage } from "@/components/ui/form-message";
 import { createClient } from "@/lib/supabase/client";
@@ -188,6 +189,7 @@ export default function LoginPage() {
               >
                 Solicitar cadastro de acesso
               </Link>
+              <InstallAppButton />
             </div>
 
             {message ? (
