@@ -16,8 +16,7 @@ export default function CadastroPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [schoolName, setSchoolName] = useState("");
-  const [accountKind, setAccountKind] = useState<"unidade" | "gppe">("unidade");
-  const [profileType, setProfileType] = useState<"gestor_escolar" | "conselho_escolar">("gestor_escolar");
+  const [profileType, setProfileType] = useState<"gestor_escolar" | "professor" | "monitor" | "secretario_escolar" | "coordenador_pedagogico" | "funcionario_escola" | "conselho_escolar">("gestor_escolar");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -28,8 +27,9 @@ export default function CadastroPage() {
     setIsSubmitting(true);
     setMessage("Enviando cadastro para analise...");
     try {
-      const requestedRole = accountKind === "gppe" ? "tecnico_gppe" : profileType;
-      const selectedSchool = accountKind === "unidade" ? schoolName : "";
+      // Cadastro público é só de unidade. Técnico GPPE nasce por promoção do administrador.
+      const requestedRole = profileType;
+      const selectedSchool = schoolName;
       const supabase = createClient();
       const { error } = await supabase.auth.signUp({
         email: email.trim(),
@@ -39,7 +39,7 @@ export default function CadastroPage() {
             full_name: fullName.trim(),
             phone: phone.trim(),
             role: requestedRole,
-            account_kind: accountKind,
+            account_kind: "unidade",
             selected_school_name: selectedSchool,
             access_status: "pendente"
           },
@@ -57,7 +57,6 @@ export default function CadastroPage() {
       setPhone("");
       setPassword("");
       setSchoolName("");
-      setAccountKind("unidade");
       setProfileType("gestor_escolar");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Erro desconhecido.";
@@ -162,34 +161,23 @@ export default function CadastroPage() {
                 </Field>
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-sme-ink" htmlFor="accountKind">
-                  Tipo de cadastro
-                </label>
-                <select
-                  id="accountKind"
-                  value={accountKind}
-                  onChange={(event) => setAccountKind(event.target.value as "unidade" | "gppe")}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-sme-line px-3 text-sme-ink outline-none focus:border-sme-blue focus:ring-2 focus:ring-sme-yellow/30 transition"
-                >
-                  <option value="unidade">Funcionário de unidade escolar</option>
-                  <option value="gppe">Equipe GPPE / Departamento</option>
-                </select>
-              </div>
 
-              {accountKind === "unidade" ? (
-                <>
                   <div>
                     <label className="block text-sm font-semibold text-sme-ink" htmlFor="profileType">
-                      Perfil solicitado
+                      Função na unidade
                     </label>
                     <select
                       id="profileType"
                       value={profileType}
-                      onChange={(event) => setProfileType(event.target.value as "gestor_escolar" | "conselho_escolar")}
+                      onChange={(event) => setProfileType(event.target.value as "gestor_escolar" | "professor" | "monitor" | "secretario_escolar" | "coordenador_pedagogico" | "funcionario_escola" | "conselho_escolar")}
                       className="mt-1.5 h-11 w-full rounded-xl border border-sme-line px-3 text-sme-ink outline-none focus:border-sme-blue focus:ring-2 focus:ring-sme-yellow/30 transition"
                     >
                       <option value="gestor_escolar">Gestor Escolar</option>
+                      <option value="professor">Professor</option>
+                      <option value="monitor">Monitor</option>
+                      <option value="secretario_escolar">Secretário Escolar</option>
+                      <option value="coordenador_pedagogico">Coordenador Pedagógico</option>
+                      <option value="funcionario_escola">Funcionário Escolar</option>
                       <option value="conselho_escolar">Conselho Escolar</option>
                     </select>
                   </div>
@@ -219,12 +207,6 @@ export default function CadastroPage() {
                       O acesso ficará limitado a esta unidade. Alterações somente pelo administrador.
                     </p>
                   </div>
-                </>
-              ) : (
-                <section className="rounded-xl border border-sme-blue-soft bg-sme-blue-soft p-4 text-sm font-medium leading-6 text-sme-navy">
-                  Cadastro como Técnico GPPE. Esse perfil poderá atuar em várias unidades, mas não terá permissão de administrador. A liberação depende da aprovação do administrador.
-                </section>
-              )}
 
               <InstitutionalNotice compact />
 
