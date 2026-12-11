@@ -5,7 +5,7 @@ import { ModuleHeader } from "@/components/module-header";
 import { ProfileManager } from "@/components/profile-manager";
 import { SelfProfileForm } from "@/components/self-profile-form";
 import { roleLabels, rolePermissions } from "@/lib/data";
-import { getProfiles } from "@/lib/supabase/queries";
+import { getProfiles, getSchoolUnitOptions } from "@/lib/supabase/queries";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RolesPage() {
-  const profiles = await getProfiles();
+  const [profiles, schools] = await Promise.all([getProfiles(), getSchoolUnitOptions()]);
   const user = isSupabaseEnabled()
     ? (await (await createClient()).auth.getUser()).data.user
     : null;
@@ -28,7 +28,7 @@ export default async function RolesPage() {
     <div className="space-y-6">
       <ModuleHeader
         title="Perfis de acesso"
-        description="Gestao de dados pessoais, senhas, vinculos institucionais e matriz de permissoes da plataforma."
+        description="Gestão de dados pessoais, senhas, vínculos institucionais e matriz de permissões da plataforma."
         icon={ShieldCheck}
       />
 
@@ -38,10 +38,10 @@ export default async function RolesPage() {
         email={user?.email}
       />
 
-      <ProfileManager profiles={profiles} />
+      <ProfileManager profiles={profiles} schools={schools} />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-sme-ink">Usuarios cadastrados</h2>
+        <h2 className="text-lg font-bold text-sme-ink">Usuários cadastrados</h2>
         <DataTable
           rows={profiles}
           emptyDescription="Nenhum perfil cadastrado foi encontrado."
