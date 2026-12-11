@@ -46,8 +46,8 @@ export type MenuGroup = {
   items: MenuItem[];
 };
 
-const ALL: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "funcionario_escola", "conselho_escolar"];
-const SME_TEC_GES_FUN: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "funcionario_escola"];
+const ALL: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola", "conselho_escolar"];
+const SME_TEC_GES_FUN: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola"];
 const SME_TEC_GES: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar"];
 const SME_TEC_GES_CON: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "conselho_escolar"];
 const SME_TEC: UserRole[] = ["admin_sme", "tecnico_gppe"];
