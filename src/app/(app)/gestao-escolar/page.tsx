@@ -15,7 +15,7 @@ export const revalidate = 60;
 
 const MODULOS = [
   { href: "/unidades", label: "Unidades Escolares", desc: "55 escolas, creches e CEMEI com gestor, bairro, INEP e ficha individual.", icone: Building2 },
-  { href: "/recursos", label: "Recursos Financeiros", desc: "Transferências por programa, saldo disponível e execução financeira.", icone: Landmark },
+  { href: "/controle-financeiro", label: "Recursos Financeiros", desc: "Transferências por programa, saldo disponível e execução financeira.", icone: Landmark },
   { href: "/prestacao-contas", label: "Prestação de Contas", desc: "Prazos, protocolos, análise técnica e status por unidade.", icone: ClipboardCheck },
   { href: "/conselhos", label: "Conselhos Escolares", desc: "Mandatos, membros, documentação e regularidade dos conselhos.", icone: UsersRound },
   { href: "/documentos", label: "Documentos", desc: "Upload e consulta de documentos por unidade e categoria.", icone: FileArchive },
