@@ -28,7 +28,7 @@ export default async function AdministracaoPage() {
         icon={Settings}
       />
       <nav className="flex gap-2 overflow-x-auto rounded-md border border-slate-200 bg-white p-2 shadow-soft">
-        {[["/administracao", "Usuários"], ["/perfis", "Perfis de Acesso"], ["/relatorios", "Relatórios"]].map(([href, label]) => (
+        {[["/administracao", "Usuários"], ["/perfis", "Perfis de Acesso"], ["/relatorios", "Relatórios"], ["/historico", "Histórico de alterações"]].map(([href, label]) => (
           <a key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-sme-blue">{label}</a>
         ))}
       </nav>
