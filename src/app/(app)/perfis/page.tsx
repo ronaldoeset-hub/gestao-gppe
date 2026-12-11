@@ -38,7 +38,7 @@ export default async function RolesPage() {
         email={user?.email}
       />
 
-      <ProfileManager profiles={profiles} schools={schools} />
+      <ProfileManager profiles={profiles} schools={schools} isAdmin={currentProfile?.role === "admin_sme"} currentUserId={user?.id} />
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-sme-ink">Usuários cadastrados</h2>
