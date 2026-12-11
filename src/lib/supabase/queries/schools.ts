@@ -134,7 +134,7 @@ export async function getRankingSaldosParados() {
       if (!id) continue;
       porUnidade.set(id, {
         school_unit_id: id,
-        escola: String(u.name ?? "Unidade"),
+        escola: String(u.name ?? "Unidade").includes("Antônio Luiz Gonçalves") ? `${String(u.name)} (não inaugurada)` : String(u.name ?? "Unidade"),
         tipo: schoolUnitTypeLabel(String(u.name ?? ""), String(u.type ?? "")),
         saldo_total_parado: 0,
         total_recebido: 0,
