@@ -1,7 +1,11 @@
 export type GppeDataMode = "real" | "mock";
 
+// Mock é proibido em produção: nunca desliga a autenticação no site publicado.
 export const gppeDataMode: GppeDataMode =
-  process.env.NEXT_PUBLIC_GPPE_DATA_MODE === "mock" ? "mock" : "real";
+  process.env.NEXT_PUBLIC_GPPE_DATA_MODE === "mock" &&
+  process.env.NODE_ENV !== "production"
+    ? "mock"
+    : "real";
 
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
