@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Building2, Lock, Mail, Phone, UserRound } from "lucide-react";
 import { InstitutionalNotice } from "@/components/institutional-notice";
+import { PasswordInput } from "@/components/password-input";
 import { FormMessage } from "@/components/ui/form-message";
 import { schoolUnits } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
@@ -149,14 +150,14 @@ export default function CadastroPage() {
                   />
                 </Field>
                 <Field label="Senha" icon={<Lock className="h-4 w-4" />}>
-                  <input
-                    type="password"
+                  <PasswordInput
                     minLength={6}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     required
                     className="h-11 w-full border-0 bg-transparent outline-none text-sme-ink placeholder:text-sme-muted"
                     placeholder="Mínimo 6 caracteres"
+                    autoComplete="new-password"
                   />
                 </Field>
               </div>
