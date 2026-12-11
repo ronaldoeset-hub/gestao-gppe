@@ -3,7 +3,7 @@ import { CheckCircle2, FileArchive } from "lucide-react";
 import { DocumentUploader } from "@/components/document-uploader";
 import { ModuleHeader } from "@/components/module-header";
 import { DocumentsExplorer } from "@/components/v4-operational-panels";
-import { getDocuments } from "@/lib/supabase/queries";
+import { getDocuments, getSchoolUnitOptions } from "@/lib/supabase/queries";
 
 export const metadata: Metadata = {
   title: "Documentos",
@@ -26,14 +26,14 @@ const documentTypes = [
 ];
 
 export default async function DocumentsPage() {
-  const documents = await getDocuments();
+  const [documents, schools] = await Promise.all([getDocuments(), getSchoolUnitOptions()]);
   const sentCategories = new Set(documents.map((document) => document.category));
 
   return (
     <div className="space-y-6">
       <ModuleHeader
         title="Upload de Documentos"
-        description="Envio seguro para o Supabase Storage, com vinculo posterior a unidade, conselho, recurso ou prestacao de contas."
+        description="Envio seguro para o Supabase Storage, com vínculo posterior à unidade, conselho, recurso ou prestação de contas."
         icon={FileArchive}
       />
       <nav className="flex gap-2 overflow-x-auto rounded-md border border-slate-200 bg-white p-2 shadow-soft">
@@ -42,12 +42,12 @@ export default async function DocumentsPage() {
         ))}
       </nav>
       <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <DocumentUploader />
+        <DocumentUploader schools={schools} />
         <div className="rounded-md border border-slate-200 bg-white p-5 shadow-soft">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-sme-ink">Checklist documental</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-500">Categorias alinhadas com conselho escolar, recursos e prestacao de contas.</p>
+              <p className="mt-1 text-sm leading-6 text-slate-500">Categorias alinhadas com conselho escolar, recursos e prestação de contas.</p>
             </div>
             <div className="rounded-md bg-sky-50 px-3 py-2 text-sm font-bold text-sme-blue ring-1 ring-sky-100">
               {sentCategories.size}/{documentTypes.length}
