@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormState, useFormStatus } from "react-dom";
 import { Banknote, ClipboardCheck, Download, Maximize2, Printer, Save, WalletCards } from "lucide-react";
@@ -114,6 +114,10 @@ export function FinancialUnitBalancesPanel({
   const router = useRouter();
   const panelRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<ValuesState>(() => initialValues(balances));
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    setExpanded(sessionStorage.getItem("financeiro-paisagem") === "1");
+  }, []);
   const [state, formAction] = useFormState(saveFinancialUnitBalances, initialActionState);
 
   const totals = useMemo(() => {
@@ -169,19 +173,19 @@ export function FinancialUnitBalancesPanel({
     router.push(`/controle-financeiro?${params.toString()}`);
   }
 
-  async function openLandscape() {
-    try {
-      await panelRef.current?.requestFullscreen();
-    } catch {
-      // Alguns navegadores não permitem tela cheia; a tabela continua rolável.
-    }
-    try {
-      const orientation = screen.orientation as ScreenOrientation & {
-        lock?: (orientation: string) => Promise<void>;
-      };
-      await orientation.lock?.("landscape");
-    } catch {
-      // No computador e em alguns celulares, basta girar o aparelho.
+  async function toggleLandscape() {
+    const next = !expanded;
+    setExpanded(next);
+    sessionStorage.setItem("financeiro-paisagem", next ? "1" : "0");
+    if (next) {
+      try {
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (orientation: string) => Promise<void>;
+        };
+        await orientation.lock?.("landscape");
+      } catch {
+        // No computador e em alguns celulares, basta girar o aparelho.
+      }
     }
   }
 
@@ -240,8 +244,8 @@ export function FinancialUnitBalancesPanel({
   }
 
   return (
-    <form ref={panelRef} action={formAction} className="financial-print space-y-6 bg-slate-50 [&:fullscreen]:overflow-auto [&:fullscreen]:p-4">
-      <style>{`@page{size:A4 landscape;margin:8mm}@media print{header,aside,footer{display:none!important}main{max-width:none!important;padding:0!important}body{background:#fff!important}body::before{display:none!important}.financial-print{font-size:10px;background:#fff!important}.financial-print *{box-shadow:none!important}.financial-print table{min-width:0!important;width:100%!important;font-size:9px}.financial-print input,.financial-print select{border:0!important;height:auto!important;min-width:0!important;padding:1px!important;background:transparent!important}.financial-print button{display:none!important}.financial-print section{break-inside:avoid}.financial-print .overflow-x-auto{overflow:visible!important}}`}</style>
+    <form ref={panelRef} action={formAction} className={expanded ? "financial-print fixed inset-0 z-50 space-y-6 overflow-auto bg-slate-50 p-4" : "financial-print space-y-6 bg-slate-50"}>
+      <style>{`@page{size:A4 landscape;margin:6mm}@media print{header,aside,footer{display:none!important}main{max-width:none!important;padding:0!important}body{background:#fff!important}body::before{display:none!important}.financial-print{position:static!important;font-size:8px;background:#fff!important;padding:0!important}.financial-print>*{margin-top:4px!important}.financial-print *{box-shadow:none!important}.financial-print section{padding:6px!important;break-inside:avoid}.financial-print h2{font-size:13px!important}.financial-print h3{font-size:10px!important}.financial-print table{min-width:0!important;width:100%!important;font-size:7.5px}.financial-print th,.financial-print td{padding:2px 3px!important}.financial-print input,.financial-print select{border:0!important;height:auto!important;min-width:0!important;padding:1px!important;background:transparent!important;font-size:7.5px!important}.financial-print button{display:none!important}.financial-print .overflow-x-auto{overflow:visible!important}}`}</style>
       <input type="hidden" name="school_unit_id" value={selectedUnit.id} />
       <input type="hidden" name="exercise_year" value={exerciseYear} />
 
@@ -345,8 +349,8 @@ export function FinancialUnitBalancesPanel({
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={openLandscape}>
-          <Maximize2 className="h-4 w-4" aria-hidden="true" /> Abrir em paisagem
+        <Button type="button" onClick={toggleLandscape}>
+          <Maximize2 className="h-4 w-4" aria-hidden="true" /> {expanded ? "Voltar ao tamanho normal" : "Abrir em paisagem"}
         </Button>
         <Button type="button" variant="secondary" onClick={exportCsv}>
           <Download className="h-4 w-4" aria-hidden="true" /> Esta escola (CSV)
