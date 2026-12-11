@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { genericDbError, requireStaff } from "@/lib/authorization";
 
 type FormActionState = {
   ok: boolean;
@@ -24,7 +24,9 @@ export async function createSchoolUnit(_state: FormActionState, formData: FormDa
     return { ok: false, message: "Informe um e-mail valido." };
   }
 
-  const supabase = await createClient();
+  const auth = await requireStaff();
+  if (!auth.ok) return { ok: false, message: auth.message };
+  const supabase = auth.supabase;
   const { error } = await supabase.from("school_units").insert({
     name,
     inep: text(formData, "inep") || null,
@@ -37,7 +39,7 @@ export async function createSchoolUnit(_state: FormActionState, formData: FormDa
   });
 
   if (error) {
-    return { ok: false, message: `Erro ao salvar: ${error.message}` };
+    return { ok: false, message: genericDbError("criar unidade", error) };
   }
 
   revalidatePath("/unidades");

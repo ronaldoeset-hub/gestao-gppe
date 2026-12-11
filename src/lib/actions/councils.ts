@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { genericDbError, requireStaff } from "@/lib/authorization";
+import type { createClient } from "@/lib/supabase/server";
 
 export type CouncilInput = {
   school_unit_id: string;
@@ -42,9 +43,11 @@ async function tryAuditLog(
 }
 
 export async function createCouncil(input: CouncilInput) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Não autenticado" };
+  // Alimentar conselhos é tarefa da equipe GPPE; unidade só consulta.
+  const auth = await requireStaff();
+  if (!auth.ok) return { error: auth.message };
+  const supabase = auth.supabase;
+  const user = auth.user;
 
   const { data, error } = await supabase
     .from("school_councils")
@@ -52,7 +55,7 @@ export async function createCouncil(input: CouncilInput) {
     .select()
     .single();
 
-  if (error) return { error: error.message };
+  if (error) return { error: genericDbError("salvar conselho", error) };
 
   await tryAuditLog(supabase, {
     user_id: user.id,
@@ -89,9 +92,10 @@ export async function createCouncilFromForm(_state: FormActionState, formData: F
 }
 
 export async function updateCouncil(id: string, input: Partial<CouncilInput>) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Não autenticado" };
+  const auth = await requireStaff();
+  if (!auth.ok) return { error: auth.message };
+  const supabase = auth.supabase;
+  const user = auth.user;
 
   const { data: old } = await supabase
     .from("school_councils")
@@ -104,7 +108,7 @@ export async function updateCouncil(id: string, input: Partial<CouncilInput>) {
     .update(input)
     .eq("id", id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: genericDbError("salvar conselho", error) };
 
   await tryAuditLog(supabase, {
     user_id: user.id,

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/authorization";
 
 export async function markDeadlineCompleted(formData: FormData) {
   const id = String(formData.get("id") ?? "");
@@ -11,8 +11,15 @@ export async function markDeadlineCompleted(formData: FormData) {
     return;
   }
 
+  // Marcar prazo como concluído aprova prestação/regulariza conselho:
+  // somente administrador SME e técnicos GPPE aprovados.
+  const auth = await requireStaff();
+  if (!auth.ok) {
+    return;
+  }
+
   try {
-    const supabase = await createClient();
+    const supabase = auth.supabase;
     if (kind === "prestacao") {
       await supabase.from("financial_accountability_reports").update({ status: "aprovado" }).eq("id", id);
       await supabase.from("accountabilities").update({ status: "regular" }).eq("id", id);
@@ -20,8 +27,8 @@ export async function markDeadlineCompleted(formData: FormData) {
     if (kind === "conselho") {
       await supabase.from("school_councils").update({ status: "regular" }).eq("id", id);
     }
-  } catch {
-    // A ação é resiliente: em modo mock ou sem permissão, apenas mantém a UI estável.
+  } catch (error) {
+    console.error("[educonecta] concluir prazo:", error);
   }
 
   revalidatePath("/central-prazos");

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { genericDbError, requireApproved, unitAccessError } from "@/lib/authorization";
 
 type FormActionState = {
   ok: boolean;
@@ -25,18 +25,28 @@ export async function createAccountability(_state: FormActionState, formData: Fo
     return { ok: false, message: "A data de envio nao pode ser futura." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("accountabilities").insert({
+  const auth = await requireApproved();
+  if (!auth.ok) return { ok: false, message: auth.message };
+
+  const unitError = unitAccessError(auth, schoolUnitId);
+  if (unitError) return { ok: false, message: unitError };
+
+  // Escola nunca aprova a própria prestação nem grava parecer técnico:
+  // status e parecer só vêm da equipe GPPE.
+  const status = auth.isStaff ? text(formData, "status") || "pendente" : "pendente";
+  const technicalOpinion = auth.isStaff ? text(formData, "technical_opinion") || null : null;
+
+  const { error } = await auth.supabase.from("accountabilities").insert({
     school_unit_id: schoolUnitId,
     reference_period: referencePeriod,
     due_date: dueDate,
     submitted_at: submittedAt || null,
-    status: text(formData, "status") || "pendente",
-    technical_opinion: text(formData, "technical_opinion") || null
+    status,
+    technical_opinion: technicalOpinion
   });
 
   if (error) {
-    return { ok: false, message: `Erro ao salvar: ${error.message}` };
+    return { ok: false, message: genericDbError("criar prestação de contas", error) };
   }
 
   revalidatePath("/prestacao-contas");

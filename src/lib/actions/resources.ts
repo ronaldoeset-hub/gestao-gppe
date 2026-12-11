@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { genericDbError, requireStaff } from "@/lib/authorization";
 
 type FormActionState = {
   ok: boolean;
@@ -24,7 +24,9 @@ export async function createResourceTransfer(_state: FormActionState, formData: 
   if (!Number.isFinite(amount) || amount <= 0) return { ok: false, message: "Informe um valor maior que zero." };
   if (!Number.isFinite(balance) || balance < 0) return { ok: false, message: "Informe um saldo valido." };
 
-  const supabase = await createClient();
+  const auth = await requireStaff();
+  if (!auth.ok) return { ok: false, message: auth.message };
+  const supabase = auth.supabase;
   const { error } = await supabase.from("resource_transfers").insert({
     school_unit_id: schoolUnitId,
     program,
@@ -36,7 +38,7 @@ export async function createResourceTransfer(_state: FormActionState, formData: 
   });
 
   if (error) {
-    return { ok: false, message: `Erro ao salvar: ${error.message}` };
+    return { ok: false, message: genericDbError("criar recurso", error) };
   }
 
   revalidatePath("/recursos");
