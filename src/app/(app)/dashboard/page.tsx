@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ArrowRight, Bot, CalendarClock, Download, RefreshCw } from "lucide-react";
+import { ArrowRight, BellRing, Bot, CalendarClock, Download, Megaphone, RefreshCw } from "lucide-react";
 import { EduConectaCards } from "@/components/educonecta-cards";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 import { MockChart } from "@/components/mock-chart";
@@ -152,23 +152,38 @@ export default async function DashboardPage() {
       <InstitutionalNotice />
 
       {newsHighlights.length > 0 && (
-        <section className="rounded-2xl border border-sme-yellow bg-sme-yellow/10 p-5 shadow-soft-sm">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="font-display font-bold text-sme-navy">Novidades — FNDE, MEC e Undime</h2>
-              <p className="mt-1 text-sm text-sme-muted">Adesões e prazos em destaque. A lista completa está na aba Novidades.</p>
+        <section className="rounded-2xl border-2 border-sme-red bg-gradient-to-r from-red-50 via-amber-50 to-white p-5 shadow-soft">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sme-red text-white">
+                <Megaphone className="h-5 w-5" aria-hidden="true" />
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sme-red opacity-60" />
+                  <span className="relative inline-flex h-4 w-4 rounded-full bg-sme-red ring-2 ring-white" />
+                </span>
+              </span>
+              <div>
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sme-red px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white">
+                    <BellRing className="h-3 w-3" aria-hidden="true" />
+                    Atenção
+                  </span>
+                  <span className="font-display text-lg font-bold leading-tight text-sme-navy">Novidades — FNDE, MEC e Undime</span>
+                </p>
+                <p className="mt-1 text-sm font-semibold text-sme-ink">Adesões e prazos em destaque. A lista completa está na aba Novidades.</p>
+              </div>
             </div>
-            <Link href="/novidades" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-sme-navy px-4 text-sm font-semibold text-white hover:bg-sme-blue">
+            <Link href="/novidades" className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-sme-red px-4 text-sm font-bold text-white shadow-soft-sm hover:bg-red-700">
               Ver todas
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
           <div className="mt-4 space-y-2">
             {newsHighlights.map((item) => (
-              <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-sme-line bg-white px-3 py-2 hover:underline">
+              <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border-2 border-sme-yellow bg-white px-3 py-2.5 shadow-soft-sm hover:underline">
                 <span className="shrink-0 rounded-full bg-sme-navy px-2 py-1 text-xs font-bold text-white">{item.source === "fnde" ? "FNDE" : item.source === "mec" ? "MEC" : "Undime"}</span>
-                <span className="shrink-0 rounded-full bg-sme-yellow/30 px-2 py-1 text-xs font-bold text-sme-navy ring-1 ring-sme-yellow">{item.category}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-sme-ink">{item.title}</span>
+                <span className="shrink-0 rounded-full bg-sme-yellow px-2 py-1 text-xs font-black text-sme-navy">{item.category}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-bold text-sme-ink">{item.title}</span>
               </a>
             ))}
           </div>
