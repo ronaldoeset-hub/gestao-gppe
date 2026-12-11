@@ -103,6 +103,7 @@ export type EduCard = {
   value: string;
   detail: string;
   tone: "blue" | "green" | "yellow" | "red" | "slate";
+  href?: string;
 };
 
 export type EduTableColumn = {
