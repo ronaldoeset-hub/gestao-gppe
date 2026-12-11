@@ -10,6 +10,7 @@ import { getAccountabilities, getCouncils, getDocuments, getFinancialBalancesSum
 import { councilCounts, daysUntilDate } from "@/lib/council-status";
 import { formatDate } from "@/lib/utils";
 import { getDashboardSummary } from "@/lib/supabase/queries/schools";
+import { getNewsHighlights } from "@/lib/news";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
@@ -32,13 +33,14 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default async function DashboardPage() {
   const exerciseYear = new Date().getFullYear();
-  const [summary, units, councils, accountabilities, documents, financial] = await Promise.all([
+  const [summary, units, councils, accountabilities, documents, financial, newsHighlights] = await Promise.all([
     getDashboardSummary(),
     getSchoolUnits(),
     getCouncils(),
     getAccountabilities(),
     getDocuments(),
-    getFinancialBalancesSummary(exerciseYear)
+    getFinancialBalancesSummary(exerciseYear),
+    getNewsHighlights(3)
   ]);
   // Conselhos e financeiro vêm dos dados reais; a view antiga
   // (v_dashboard_sme) não enxerga financial_unit_balances e zerava os cards.
@@ -148,6 +150,30 @@ export default async function DashboardPage() {
       </section>
 
       <InstitutionalNotice />
+
+      {newsHighlights.length > 0 && (
+        <section className="rounded-2xl border border-sme-yellow bg-sme-yellow/10 p-5 shadow-soft-sm">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="font-display font-bold text-sme-navy">Novidades — FNDE, MEC e Undime</h2>
+              <p className="mt-1 text-sm text-sme-muted">Adesões e prazos em destaque. A lista completa está na aba Novidades.</p>
+            </div>
+            <Link href="/novidades" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-sme-navy px-4 text-sm font-semibold text-white hover:bg-sme-blue">
+              Ver todas
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-4 space-y-2">
+            {newsHighlights.map((item) => (
+              <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-sme-line bg-white px-3 py-2 hover:underline">
+                <span className="shrink-0 rounded-full bg-sme-navy px-2 py-1 text-xs font-bold text-white">{item.source === "fnde" ? "FNDE" : item.source === "mec" ? "MEC" : "Undime"}</span>
+                <span className="shrink-0 rounded-full bg-sme-yellow/30 px-2 py-1 text-xs font-bold text-sme-navy ring-1 ring-sme-yellow">{item.category}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-sme-ink">{item.title}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {isMock && (
         <div className="rounded-2xl border border-sme-yellow bg-sme-yellow/20 px-4 py-3 text-sm text-sme-navy">
