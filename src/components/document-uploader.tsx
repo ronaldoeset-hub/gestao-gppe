@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Save, UploadCloud } from "lucide-react";
 import { createDocument } from "@/lib/actions/documents";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
-import { createClient } from "@/lib/supabase/client";
-
-type SchoolOption = {
-  id: string;
-  name: string;
-};
+import type { SchoolUnitOption } from "@/lib/supabase/queries";
 
 const initialActionState = {
   ok: false,
@@ -54,29 +49,21 @@ function SubmitButton() {
   );
 }
 
-export function DocumentUploader() {
+export function DocumentUploader({ schools }: { schools: SchoolUnitOption[] }) {
   const [state, formAction] = useFormState(createDocument, initialActionState);
   const [fileName, setFileName] = useState("");
-  const [schools, setSchools] = useState<SchoolOption[]>([]);
-  const [loadingSchools, setLoadingSchools] = useState(true);
+  return (
+    <Button type="submit" disabled={pending}>
+      <Save className="h-4 w-4" aria-hidden="true" />
+      {pending ? "Enviando" : "Enviar documento"}
+    </Button>
+  );
+}
+
+export function DocumentUploader({ schools }: { schools: SchoolUnitOption[] }) {
+  const [state, formAction] = useFormState(createDocument, initialActionState);
+  const [fileName, setFileName] = useState("");
   const tone = state.ok ? "success" : state.message ? "error" : "neutral";
-
-  useEffect(() => {
-    async function loadSchools() {
-      try {
-        const supabase = createClient();
-        const { data, error } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
-        if (error) throw error;
-        setSchools(data ?? []);
-      } catch {
-        setSchools([]);
-      } finally {
-        setLoadingSchools(false);
-      }
-    }
-
-    loadSchools();
-  }, []);
 
   return (
     <form action={formAction} className="rounded-md border border-slate-200 bg-white p-5 shadow-soft">
@@ -86,10 +73,11 @@ export function DocumentUploader() {
           <select
             name="school_unit_id"
             required
-            disabled={loadingSchools}
+            defaultValue={schools.length === 1 ? schools[0].id : ""}
+            disabled={!schools.length}
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
           >
-            <option value="">{loadingSchools ? "Carregando unidades..." : schools.length ? "Selecione" : "Nenhuma unidade disponível"}</option>
+            <option value="">{schools.length ? "Selecione" : "Nenhuma unidade disponível"}</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name}
@@ -112,20 +100,20 @@ export function DocumentUploader() {
           </select>
         </label>
         <label className="block text-sm font-semibold text-slate-700">
-          Titulo
+          Título
           <input
             name="title"
             required
             minLength={3}
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
-            placeholder="Ex.: Ata de eleicao do conselho"
+            placeholder="Ex.: Ata de eleição do conselho"
           />
         </label>
       </div>
       <label className="mt-4 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-6 text-center transition hover:border-sme-blue hover:bg-sky-50">
         <UploadCloud className="h-10 w-10 text-sme-blue" aria-hidden="true" />
         <span className="mt-3 text-sm font-semibold text-sme-ink">{fileName || "Selecionar documento"}</span>
-        <span className="mt-1 text-xs text-slate-500">PDF, imagem ou planilha ate 25 MB</span>
+        <span className="mt-1 text-xs text-slate-500">PDF, imagem ou planilha até 25 MB</span>
         <input
           name="file"
           type="file"

@@ -5,16 +5,17 @@ import { AlertTriangle, ClipboardCheck, FileArchive, Landmark, UsersRound } from
 import { AlertForm, AccountabilityForm, CouncilForm, ResourceForm } from "@/components/linked-record-forms";
 import { DocumentUploader } from "@/components/document-uploader";
 import { cn } from "@/lib/utils";
+import type { SchoolUnitOption } from "@/lib/supabase/queries";
 
 const tabs = [
-  { key: "conselho", label: "Conselho", icon: UsersRound, description: "Mandato, presidente, membros e situacao documental.", component: CouncilForm },
-  { key: "recurso", label: "Recurso", icon: Landmark, description: "Repasse, saldo, programa, fonte e data de liberacao.", component: ResourceForm },
-  { key: "prestacao", label: "Prestacao", icon: ClipboardCheck, description: "Referencia, prazo, envio, protocolo e status de analise.", component: AccountabilityForm },
-  { key: "alerta", label: "Alerta", icon: AlertTriangle, description: "Avisos, pendencias e prioridades de acompanhamento.", component: AlertForm },
+  { key: "conselho", label: "Conselho", icon: UsersRound, description: "Mandato, presidente, membros e situação documental.", component: CouncilForm },
+  { key: "recurso", label: "Recurso", icon: Landmark, description: "Repasse, saldo, programa, fonte e data de liberação.", component: ResourceForm },
+  { key: "prestacao", label: "Prestação", icon: ClipboardCheck, description: "Referência, prazo, envio, protocolo e status de análise.", component: AccountabilityForm },
+  { key: "alerta", label: "Alerta", icon: AlertTriangle, description: "Avisos, pendências e prioridades de acompanhamento.", component: AlertForm },
   { key: "documento", label: "Documento", icon: FileArchive, description: "Upload real para o Supabase Storage e registro vinculado.", component: DocumentUploader }
 ];
 
-export function FeedDataTabs() {
+export function FeedDataTabs({ schools }: { schools: SchoolUnitOption[] }) {
   const [active, setActive] = useState(tabs[0].key);
   const selected = tabs.find((tab) => tab.key === active) ?? tabs[0];
   const ActiveComponent = selected.component;
@@ -54,7 +55,7 @@ export function FeedDataTabs() {
           <h2 className="text-lg font-black text-sme-ink">{selected.label}</h2>
           <p className="mt-1 text-sm text-sme-muted">{selected.description}</p>
         </div>
-        <ActiveComponent />
+        <ActiveComponent schools={schools} />
       </div>
     </section>
   );

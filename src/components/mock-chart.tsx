@@ -4,12 +4,13 @@ type MockChartProps = {
   title: string;
   values: Array<{ label: string; value: number; color?: string }>;
   type?: "bars" | "line" | "donut";
+  centerValue?: number;
 };
 
 /* Paleta SME para rosca — 4 cores */
 const DONUT_COLORS = ["#0A3149", "#0E7FA8", "#FFC400", "#138A36"];
 
-export function MockChart({ title, values, type = "bars" }: MockChartProps) {
+export function MockChart({ title, values, type = "bars", centerValue }: MockChartProps) {
   if (type === "donut") {
     /* Rosca via conic-gradient com cores SME */
     const total = values.reduce((s, v) => s + v.value, 0) || 1;
@@ -32,7 +33,7 @@ export function MockChart({ title, values, type = "bars" }: MockChartProps) {
             style={{ background: gradient }}
           >
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-xl font-display font-bold text-sme-ink">
-              {total}
+              {centerValue ?? total}
             </div>
           </div>
           <div className="space-y-2">
@@ -63,20 +64,22 @@ export function MockChart({ title, values, type = "bars" }: MockChartProps) {
           const heightPct = `${Math.max((item.value / max) * 100, 6)}%`;
           return (
             <div key={item.label} className="flex h-full flex-1 flex-col justify-end gap-2">
-              <div
-                className="mx-auto w-full max-w-12 rounded-t-xl"
-                style={{
-                  height: heightPct,
-                  background: item.color ?? "linear-gradient(180deg, #0A3149 0%, #0E7FA8 100%)"
-                }}
-              />
+              <div className="flex min-h-0 flex-1 items-end">
+                <div
+                  className="mx-auto w-full max-w-12 rounded-t-xl"
+                  style={{
+                    height: heightPct,
+                    background: item.color ?? "linear-gradient(180deg, #0A3149 0%, #0E7FA8 100%)"
+                  }}
+                />
+              </div>
               <p className="h-8 truncate text-center text-xs font-semibold text-sme-muted">{item.label}</p>
             </div>
           );
         })}
       </div>
       {type === "line" ? (
-        <p className="mt-3 text-xs font-medium text-sme-muted">Linha representada por barras temporarias.</p>
+        <p className="mt-3 text-xs font-medium text-sme-muted">Linha representada por barras temporárias.</p>
       ) : null}
     </Card>
   );

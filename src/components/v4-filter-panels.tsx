@@ -6,15 +6,13 @@ import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import type { Accountability, Council, ResourceTransfer, SchoolUnit } from "@/lib/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
+import { daysUntilDate } from "@/lib/council-status";
 
 const STATUS_OPTIONS = ["todos", "regular", "atencao", "pendente", "vencido"] as const;
+const STATUS_LABELS: Record<string, string> = { todos: "Todos", regular: "Regular", atencao: "Atenção", pendente: "Pendente", vencido: "Vencido" };
 
 function daysUntil(value: string) {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(value);
-  end.setHours(0, 0, 0, 0);
-  return Math.ceil((end.getTime() - start.getTime()) / 86400000);
+  return daysUntilDate(value) ?? 0;
 }
 
 function FieldShell({ label, children }: { label: string; children: React.ReactNode }) {
@@ -91,14 +89,14 @@ export function CouncilsExplorer({ rows }: { rows: Council[] }) {
       <div className="grid gap-3 md:grid-cols-4">
         {counts.map((item) => (
           <article key={item.status} className="rounded-2xl border border-sme-line bg-white p-4 shadow-soft-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-sme-muted">{item.status}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-sme-muted">{STATUS_LABELS[item.status]}</p>
             <p className="mt-2 text-3xl font-black text-sme-navy">{item.count}</p>
           </article>
         ))}
       </div>
       <FieldShell label="Filtrar por status">
         <select value={status} onChange={(event) => setStatus(event.target.value as typeof status)} className="mt-2 h-11 w-full max-w-xs rounded-xl border border-sme-line px-3 outline-none focus:ring-2 focus:ring-sme-yellow">
-          {STATUS_OPTIONS.map((item) => <option key={item} value={item}>{item === "todos" ? "Todos" : item}</option>)}
+          {STATUS_OPTIONS.map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
         </select>
       </FieldShell>
       <DataTable
@@ -195,7 +193,7 @@ export function AccountabilityExplorer({ rows }: { rows: Accountability[] }) {
       </div>
       <FieldShell label="Filtrar por status">
         <select value={status} onChange={(event) => setStatus(event.target.value)} className="mt-2 h-11 w-full max-w-xs rounded-xl border border-sme-line px-3 outline-none focus:ring-2 focus:ring-sme-yellow">
-          {["todos", "regular", "atencao", "pendente", "vencido"].map((item) => <option key={item} value={item}>{item === "todos" ? "Todos" : item}</option>)}
+          {["todos", "regular", "atencao", "pendente", "vencido"].map((item) => <option key={item} value={item}>{STATUS_LABELS[item]}</option>)}
         </select>
       </FieldShell>
       <DataTable

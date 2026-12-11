@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, ClipboardList, UsersRound } from "lucide-react";
 import type { Council } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { councilCounts } from "@/lib/council-status";
 
 function daysUntil(date: string) {
   const today = new Date();
@@ -23,12 +24,12 @@ function regularityItems(council: Council) {
       detail: `Fim: ${formatDate(council.mandateEnd)}`
     },
     {
-      label: "Composicao compativel",
+      label: "Composição compatível",
       ok: council.members === expected,
       detail: `${council.members}/${expected} membros`
     },
     {
-      label: "Eleicao registrada",
+      label: "Eleição registrada",
       ok: Boolean(council.electionDate),
       detail: council.electionDate ? formatDate(council.electionDate) : "Pendente"
     },
@@ -38,7 +39,7 @@ function regularityItems(council: Council) {
       detail: council.possessionDate ? formatDate(council.possessionDate) : "Pendente"
     },
     {
-      label: "Registro em cartorio",
+      label: "Registro em cartório",
       ok: Boolean(council.registryDate),
       detail: council.registryDate ? formatDate(council.registryDate) : "Pendente"
     }
@@ -46,8 +47,11 @@ function regularityItems(council: Council) {
 }
 
 export function CouncilRegularityPanel({ councils }: { councils: Council[] }) {
-  const expiring = councils.filter((council) => daysUntil(council.mandateEnd) <= 90).length;
-  const overdue = councils.filter((council) => daysUntil(council.mandateEnd) < 0).length;
+  // Mesma contagem do dashboard/tabela: atenção = vence em até 90 dias,
+  // sem incluir os já vencidos.
+  const counts = councilCounts(councils);
+  const expiring = counts.vencendo90d;
+  const overdue = counts.vencidos;
   const incomplete = councils.filter((council) => regularityItems(council).some((item) => !item.ok)).length;
   const selected = councils.find((council) => regularityItems(council).some((item) => !item.ok)) ?? councils[0];
   const selectedItems = selected ? regularityItems(selected) : [];
@@ -56,13 +60,13 @@ export function CouncilRegularityPanel({ councils }: { councils: Council[] }) {
     <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
       <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
         <SummaryCard label="Mandatos vencidos" value={overdue} tone="red" />
-        <SummaryCard label="Vencem em ate 90 dias" value={expiring} tone="amber" />
-        <SummaryCard label="Com pendencia documental" value={incomplete} tone="blue" />
+        <SummaryCard label="Vencem em até 90 dias" value={expiring} tone="amber" />
+        <SummaryCard label="Com pendência documental" value={incomplete} tone="blue" />
       </div>
       <div className="rounded-md border border-slate-200 bg-white p-5 shadow-soft">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Checklist da Resolucao 005-CME</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Checklist da Resolução 005-CME</p>
             <h2 className="mt-1 text-lg font-bold text-sme-ink">{selected?.school ?? "Nenhum conselho cadastrado"}</h2>
           </div>
           <div className="inline-flex items-center gap-2 rounded-md bg-sky-50 px-3 py-2 text-sm font-semibold text-sme-blue ring-1 ring-sky-100">
@@ -83,7 +87,7 @@ export function CouncilRegularityPanel({ councils }: { councils: Council[] }) {
         </div>
         <div className="mt-5 rounded-md bg-slate-50 p-4 text-sm leading-6 text-slate-600">
           <ClipboardList className="mr-2 inline h-4 w-4 text-sme-blue" aria-hidden="true" />
-          Parametros: ate 600 alunos exigem 11 membros; acima de 600 alunos exigem 13 membros; mandato padrao de 3 anos; diretor e membro nato, mas nao deve ser presidente.
+          Parâmetros: até 600 alunos exigem 11 membros; acima de 600 alunos exigem 13 membros; mandato padrão de 3 anos; diretor é membro nato, mas não deve ser presidente.
         </div>
       </div>
     </section>

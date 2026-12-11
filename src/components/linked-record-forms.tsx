@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Save } from "lucide-react";
 import { createAccountability } from "@/lib/actions/accountabilities";
 import { createAlert } from "@/lib/actions/alerts";
 import { createCouncilFromForm } from "@/lib/actions/councils";
 import { createResourceTransfer } from "@/lib/actions/resources";
-import { createClient } from "@/lib/supabase/client";
+import type { SchoolUnitOption } from "@/lib/supabase/queries";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 
@@ -16,57 +15,26 @@ const initialActionState = {
   message: ""
 };
 
-type SchoolOption = {
-  id: string;
-  name: string;
-};
-
-function useSchoolOptions() {
-  const [schools, setSchools] = useState<SchoolOption[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-
-  useEffect(() => {
-    async function loadSchools() {
-      try {
-        const supabase = createClient();
-        const { data, error } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
-        if (error) throw error;
-        setSchools(data ?? []);
-      } catch {
-        setSchools([]);
-        setLoadError(true);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadSchools();
-  }, []);
-
-  return { schools, loading, loadError };
-}
-
-function SchoolSelect({ allowEmpty = false }: { allowEmpty?: boolean }) {
-  const { schools, loading, loadError } = useSchoolOptions();
-
+function SchoolSelect({
+  schools,
+  allowEmpty = false
+}: {
+  schools: SchoolUnitOption[];
+  allowEmpty?: boolean;
+}) {
+  // Unidades vêm do servidor (RLS): admin/técnico escolhem qualquer uma;
+  // usuário da unidade recebe só a sua, já selecionada.
+  const single = schools.length === 1 ? schools[0].id : "";
   return (
     <select
       name="school_unit_id"
       required={!allowEmpty}
-      className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
-      disabled={loading}
+      defaultValue={single}
+      disabled={!schools.length}
+      className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow disabled:bg-slate-100"
     >
       <option value="">
-        {loading
-          ? "Carregando unidades..."
-          : loadError
-            ? "Não foi possível carregar as unidades"
-            : allowEmpty
-              ? "Todas as unidades"
-              : schools.length
-                ? "Selecione"
-                : "Nenhuma unidade disponível"}
+        {schools.length ? (allowEmpty ? "Todas as unidades" : "Selecione") : "Nenhuma unidade disponível"}
       </option>
       {schools.map((school) => (
         <option key={school.id} value={school.id}>
@@ -101,7 +69,7 @@ function SubmitRow({
   );
 }
 
-export function CouncilForm() {
+export function CouncilForm({ schools }: { schools: SchoolUnitOption[] }) {
   const [state, formAction] = useFormState(createCouncilFromForm, initialActionState);
 
   return (
@@ -109,10 +77,10 @@ export function CouncilForm() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-2">
           Unidade escolar
-          <SchoolSelect />
+          <SchoolSelect schools={schools} />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
-          Inicio do mandato
+          Início do mandato
           <input name="mandate_start" type="date" required className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
@@ -135,7 +103,7 @@ export function CouncilForm() {
           Status
           <select name="status" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow">
             <option value="regular">Regular</option>
-            <option value="atencao">Atencao</option>
+            <option value="atencao">Atenção</option>
             <option value="pendente">Pendente</option>
           </select>
         </label>
@@ -145,7 +113,7 @@ export function CouncilForm() {
   );
 }
 
-export function ResourceForm() {
+export function ResourceForm({ schools }: { schools: SchoolUnitOption[] }) {
   const [state, formAction] = useFormState(createResourceTransfer, initialActionState);
 
   return (
@@ -153,11 +121,11 @@ export function ResourceForm() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-2">
           Unidade escolar
-          <SchoolSelect />
+          <SchoolSelect schools={schools} />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Programa
-          <input name="program" required placeholder="PDDE, Manutencao..." className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
+          <input name="program" required placeholder="PDDE, Manutenção..." className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Fonte
@@ -172,14 +140,14 @@ export function ResourceForm() {
           <input name="balance" type="number" min="0" step="0.01" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
-          Data de liberacao
+          Data de liberação
           <input name="released_at" type="date" required className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Status
           <select name="status" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow">
             <option value="regular">Regular</option>
-            <option value="atencao">Atencao</option>
+            <option value="atencao">Atenção</option>
             <option value="pendente">Pendente</option>
           </select>
         </label>
@@ -189,7 +157,7 @@ export function ResourceForm() {
   );
 }
 
-export function AccountabilityForm() {
+export function AccountabilityForm({ schools }: { schools: SchoolUnitOption[] }) {
   const [state, formAction] = useFormState(createAccountability, initialActionState);
 
   return (
@@ -197,10 +165,10 @@ export function AccountabilityForm() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-2">
           Unidade escolar
-          <SchoolSelect />
+          <SchoolSelect schools={schools} />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
-          Referencia
+          Referência
           <input name="reference_period" required placeholder="Ex.: 1º quadrimestre de 2026" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
@@ -216,21 +184,21 @@ export function AccountabilityForm() {
           <select name="status" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow">
             <option value="pendente">Pendente</option>
             <option value="regular">Regular</option>
-            <option value="atencao">Atencao</option>
+            <option value="atencao">Atenção</option>
             <option value="vencido">Vencido</option>
           </select>
         </label>
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-2">
-          Parecer tecnico
+          Parecer técnico
           <input name="technical_opinion" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
       </div>
-      <SubmitRow status={state.message} ok={state.ok} idleText="Confira os dados antes de salvar a prestação de contas." label="Salvar prestacao" />
+      <SubmitRow status={state.message} ok={state.ok} idleText="Confira os dados antes de salvar a prestação de contas." label="Salvar prestação" />
     </form>
   );
 }
 
-export function AlertForm() {
+export function AlertForm({ schools }: { schools: SchoolUnitOption[] }) {
   const [state, formAction] = useFormState(createAlert, initialActionState);
 
   return (
@@ -238,22 +206,22 @@ export function AlertForm() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm font-semibold text-slate-700">
           Unidade
-          <SchoolSelect allowEmpty />
+          <SchoolSelect schools={schools} allowEmpty />
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Prioridade
           <select name="severity" className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow">
             <option value="alta">Alta</option>
-            <option value="media">Media</option>
+            <option value="media">Média</option>
             <option value="baixa">Baixa</option>
           </select>
         </label>
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-2">
-          Titulo
+          Título
           <input name="title" required className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-3">
-          Descricao
+          Descrição
           <input name="description" required className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow" />
         </label>
         <label className="block text-sm font-semibold text-slate-700">

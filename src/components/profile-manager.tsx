@@ -1,25 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Save } from "lucide-react";
 import { updateProfileFromForm } from "@/lib/actions/profiles";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { roleLabels } from "@/lib/data";
-import { createClient } from "@/lib/supabase/client";
+import type { SchoolUnitOption } from "@/lib/supabase/queries";
 import type { ProfileRecord, UserRole } from "@/lib/types";
-
-type SchoolOption = {
-  id: string;
-  name: string;
-};
 
 type ProfileManagerProps = {
   profiles: ProfileRecord[];
+  schools: SchoolUnitOption[];
 };
 
-const roles: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "funcionario_escola", "conselho_escolar"];
+const roles: UserRole[] = ["admin_sme", "tecnico_gppe", "gestor_escolar", "professor", "monitor", "secretario_escolar", "coordenador_pedagogico", "funcionario_escola", "conselho_escolar"];
 
 const initialActionState = {
   ok: false,
@@ -37,7 +33,7 @@ function SubmitButton() {
   );
 }
 
-export function ProfileManager({ profiles }: ProfileManagerProps) {
+export function ProfileManager({ profiles, schools }: ProfileManagerProps) {
   const [state, formAction] = useFormState(updateProfileFromForm, initialActionState);
   const [selectedUser, setSelectedUser] = useState("");
   const [fullName, setFullName] = useState("");
@@ -45,26 +41,7 @@ export function ProfileManager({ profiles }: ProfileManagerProps) {
   const [accessStatus, setAccessStatus] = useState<"pendente" | "aprovado" | "bloqueado">("aprovado");
   const [schoolUnitId, setSchoolUnitId] = useState("");
   const [phone, setPhone] = useState("");
-  const [schools, setSchools] = useState<SchoolOption[]>([]);
-  const [loadingSchools, setLoadingSchools] = useState(true);
   const tone = state.ok ? "success" : state.message ? "error" : "neutral";
-
-  useEffect(() => {
-    async function loadSchools() {
-      try {
-        const supabase = createClient();
-        const { data, error } = await supabase.from("school_units").select("id,name").order("name", { ascending: true });
-        if (error) throw error;
-        setSchools(data ?? []);
-      } catch {
-        setSchools([]);
-      } finally {
-        setLoadingSchools(false);
-      }
-    }
-
-    loadSchools();
-  }, []);
 
   function handleSelectedUserChange(userId: string) {
     setSelectedUser(userId);
@@ -81,10 +58,10 @@ export function ProfileManager({ profiles }: ProfileManagerProps) {
 
   return (
     <form action={formAction} className="rounded-md border border-slate-200 bg-white p-5 shadow-soft">
-      <h2 className="text-lg font-bold text-sme-ink">Atualizar usuario</h2>
+      <h2 className="text-lg font-bold text-sme-ink">Atualizar usuário</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="block text-sm font-semibold text-slate-700 xl:col-span-2">
-          Usuario
+          Usuário
           <select
             name="user_id"
             value={selectedUser}
@@ -145,10 +122,10 @@ export function ProfileManager({ profiles }: ProfileManagerProps) {
             name="school_unit_id"
             value={schoolUnitId}
             onChange={(event) => setSchoolUnitId(event.target.value)}
-            disabled={loadingSchools}
+            disabled={!schools.length}
             className="mt-2 h-11 w-full rounded-md border border-slate-300 px-3 outline-none focus:ring-2 focus:ring-sme-yellow"
           >
-            <option value="">{loadingSchools ? "Carregando unidades..." : "Sem vínculo"}</option>
+            <option value="">{schools.length ? "Sem vínculo" : "Nenhuma unidade disponível"}</option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name}

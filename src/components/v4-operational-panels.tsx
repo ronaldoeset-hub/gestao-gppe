@@ -6,13 +6,10 @@ import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import type { Accountability, Council, DocumentRecord, FinancialAccountabilityReport, FinancialAllocation, FinancialControl, SchoolUnit } from "@/lib/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
+import { daysUntilDate } from "@/lib/council-status";
 
 function daysUntil(value: string) {
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const target = new Date(value);
-  target.setHours(0, 0, 0, 0);
-  return Math.ceil((target.getTime() - now.getTime()) / 86400000);
+  return daysUntilDate(value) ?? 0;
 }
 
 function urgencyOf(days: number) {
