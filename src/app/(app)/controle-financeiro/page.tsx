@@ -9,6 +9,7 @@ import type {
 } from "@/lib/financial-unit-balances";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { schoolUnitTypeLabel } from "@/lib/unit-type";
 
 export const metadata: Metadata = {
   title: "Controle Financeiro",
@@ -20,13 +21,6 @@ export const dynamic = "force-dynamic";
 type SearchParams = {
   unidade?: string;
   exercicio?: string;
-};
-
-const TYPE_LABELS: Record<string, string> = {
-  escola: "Escola",
-  creche: "Creche",
-  cemei: "CEMEI",
-  conveniada: "Conveniada"
 };
 
 export default async function ControleFinanceiroPage({
@@ -86,7 +80,7 @@ export default async function ControleFinanceiroPage({
           id: unit.id,
           name: unit.name,
           inep: unit.inep ?? "",
-          type: TYPE_LABELS[unit.type] ?? unit.type ?? "",
+          type: schoolUnitTypeLabel(unit.name, unit.type),
           manager: unit.manager_name ?? ""
         }));
 
