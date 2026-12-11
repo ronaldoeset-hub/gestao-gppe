@@ -42,7 +42,7 @@ function FinancialResourcesCard({ unitBalances, receivables, resourceRows }: { u
     list.push(item);
     receivableBySchool.set(item.school, list);
   }
-  const schools = [...groups.entries()]
+  const schools = Array.from(groups.entries())
     .map(([school, rows]) => ({
       school,
       rows: [...rows].sort((a, b) => a.program.localeCompare(b.program, "pt-BR") || a.resourceType.localeCompare(b.resourceType, "pt-BR")),
