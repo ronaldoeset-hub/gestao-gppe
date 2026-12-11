@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Lock, Mail } from "lucide-react";
 import { InstallAppButton } from "@/components/install-app-button";
+import { PasswordInput } from "@/components/password-input";
 import { InstitutionalNotice } from "@/components/institutional-notice";
 import { FormMessage } from "@/components/ui/form-message";
 import { createClient } from "@/lib/supabase/client";
@@ -153,14 +154,14 @@ export default function LoginPage() {
                 </label>
                 <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-sme-line bg-white px-3 focus-within:border-sme-blue focus-within:ring-2 focus-within:ring-sme-yellow/30 transition">
                   <Lock className="h-4 w-4 shrink-0 text-sme-muted" aria-hidden="true" />
-                  <input
+                  <PasswordInput
                     id="password"
-                    type="password"
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     className="h-11 w-full border-0 bg-transparent outline-none text-sme-ink placeholder:text-sme-muted"
                     placeholder="••••••••"
+                    autoComplete="current-password"
                   />
                 </div>
               </div>
