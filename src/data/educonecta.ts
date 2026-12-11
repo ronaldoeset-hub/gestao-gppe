@@ -65,6 +65,7 @@ export const menuGroups: MenuGroup[] = [
       { href: "/controle-financeiro", label: "Financeiro", icon: Landmark, roles: SME_TEC_GES_CON },
       { href: "/prestacao-contas", label: "Prestação de Contas", icon: Receipt, roles: SME_TEC_GES_CON },
       { href: "/documentos", label: "Documentos", icon: FileText, roles: ALL },
+      { href: "/fale-conosco", label: "Fale Conosco", icon: MessageSquare, roles: ALL },
       { href: "/redes-sociais", label: "Ferramentas", icon: Share2, roles: SME_TEC },
       { href: "/administracao", label: "Administração", icon: Settings, roles: SME_ONLY, badge: "pendingAccess" }
     ]
