@@ -77,6 +77,7 @@ export type ProfileRecord = {
   school: string;
   schoolUnitId?: string;
   phone: string;
+  email?: string;
   createdAt: string;
   accessStatus?: "pendente" | "aprovado" | "bloqueado";
 };
