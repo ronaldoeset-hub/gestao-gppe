@@ -133,10 +133,13 @@ export default function CadastroPage() {
                     placeholder="Nome do usuário"
                   />
                 </Field>
-                <Field label="Telefone" icon={<Phone className="h-4 w-4" />}>
+                <Field label="Telefone (WhatsApp)" icon={<Phone className="h-4 w-4" />}>
                   <input
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
+                    required
+                    minLength={10}
+                    inputMode="tel"
                     className="h-11 w-full border-0 bg-transparent outline-none text-sme-ink placeholder:text-sme-muted"
                     placeholder="(61) 00000-0000"
                   />
