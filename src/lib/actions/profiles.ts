@@ -302,7 +302,7 @@ export async function updateOwnPhone(
     .update({ phone })
     .eq("id", auth.user.id);
 
-  if (error) return { ok: false, message: genericDbError(error) };
+  if (error) return { ok: false, message: genericDbError("salvar telefone", error) };
 
   revalidatePath("/", "layout");
   return { ok: true, message: "Telefone salvo. Obrigado!" };
