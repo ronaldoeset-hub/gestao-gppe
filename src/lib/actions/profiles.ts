@@ -277,3 +277,33 @@ export async function updateOwnPassword(_state: FormActionState, formData: FormD
 
   return { ok: true, message: "Senha atualizada com sucesso." };
 }
+
+/**
+ * Regra decidida por Ronaldo (2026-12-11): telefone e obrigatorio para
+ * todos (escola e tecnicos). Quem ja tinha cadastro sem telefone e
+ * solicitado a informar no login (PhonePrompt) e salva por aqui.
+ */
+export async function updateOwnPhone(
+  _prevState: FormActionState,
+  formData: FormData
+): Promise<FormActionState> {
+  const auth = await requireApproved();
+  if (!auth.ok) return { ok: false, message: auth.message };
+
+  const phone = text(formData, "phone");
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 13) {
+    return { ok: false, message: "Informe um telefone válido com DDD, ex.: (61) 99999-0000." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ phone })
+    .eq("id", auth.user.id);
+
+  if (error) return { ok: false, message: genericDbError(error) };
+
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Telefone salvo. Obrigado!" };
+}
