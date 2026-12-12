@@ -83,6 +83,7 @@ type ProfileRow = {
   full_name: string;
   role: ProfileRecord["role"];
   phone: string | null;
+  email?: string | null;
   created_at: string;
   access_status?: ProfileRecord["accessStatus"] | null;
   school_unit_id?: string | null;
@@ -607,7 +608,7 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
     // pode falhar por ambiguidade, zerando a lista de usuários.
     let { data, error } = await supabase
       .from("profiles")
-      .select("id,full_name,role,phone,created_at,access_status,school_unit_id")
+      .select("id,full_name,role,phone,email,created_at,access_status,school_unit_id")
       .order("created_at", { ascending: false });
 
     if (error?.message?.includes("access_status")) {
@@ -644,6 +645,7 @@ export async function getProfiles(): Promise<ProfileRecord[]> {
           : "Sem vínculo",
       schoolUnitId: item.school_unit_id ?? undefined,
       phone: item.phone ?? "",
+      email: item.email ?? "",
       createdAt: item.created_at,
       accessStatus: item.access_status ?? "aprovado"
     }));
