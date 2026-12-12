@@ -76,6 +76,7 @@ export function UserManagementTable({
         <thead>
           <tr className="border-b border-sme-line bg-sme-surface text-left">
             <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-sme-muted">Nome</th>
+            <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-sme-muted">E-mail</th>
             <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-sme-muted">Perfil</th>
             <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-sme-muted">Escola</th>
             <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-sme-muted">Telefone</th>
@@ -87,6 +88,7 @@ export function UserManagementTable({
           {profiles.map((profile) => (
             <tr key={profile.id} className="border-b border-sme-line transition hover:bg-sme-surface/70">
               <td className="px-4 py-3 font-semibold text-sme-ink">{profile.fullName}</td>
+              <td className="px-4 py-3 text-sme-muted">{profile.email ? <a href={`mailto:${profile.email}`} className="text-sme-blue hover:underline">{profile.email}</a> : "—"}</td>
               <td className="px-4 py-3 text-sme-muted">{roleLabels[profile.role] ?? profile.role}</td>
               <td className="px-4 py-3 text-sme-muted">{profile.school || "—"}</td>
               <td className="px-4 py-3 text-sme-muted">{profile.phone || "—"}</td>
