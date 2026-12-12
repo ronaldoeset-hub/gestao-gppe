@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { PhonePrompt } from "@/components/phone-prompt";
 import { isMockMode, isSupabaseEnabled } from "@/lib/supabase/config";
 import { getAlerts } from "@/lib/supabase/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, access_status")
+    .select("role, full_name, access_status, phone")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -71,6 +72,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   return (
     <AppShell role={role} fullName={fullName} pendingCount={pendingCount} alertCount={alertCount}>
+      {!profile.phone ? <PhonePrompt /> : null}
       {children}
     </AppShell>
   );
