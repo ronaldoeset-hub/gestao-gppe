@@ -119,6 +119,8 @@ export async function saveFinancialUnitBalances(
   revalidatePath("/controle-financeiro");
   revalidatePath("/recursos");
   revalidatePath("/ranking-saldos");
+  revalidatePath("/dashboard");
+  revalidatePath("/relatorios");
 
   return { ok: true, message: "Controle financeiro salvo com sucesso." };
 }
